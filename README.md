@@ -16,12 +16,19 @@ Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Su
 
 ## Funcionalitats
 
-- Mes, anual, gràfics, anàlisi entre anys, historial de nòmines i calculadora de sou
-- Importació d'extractes bancaris (cada moviment va al mes de la seva data; detecta duplicats
-  i devolucions)
+- **Mes:** fletxes (o lliscar) per canviar de mes; resum amb estalvi, comparació amb la mitjana i
+  previsió de final de mes; avisos de pressupost i de despeses fixes que falten; moviments agrupats per
+  dia (toca'ls per editar; en esborrar, «Desfer»)
+- **Resum:** l'any (resum, categories i gràfics), comparar anys i historial de nòmines
+- **Evolució d'una categoria:** 12 mesos amb el pressupost, mitjana, comparació amb l'any anterior i on
+  gastes més
+- **Importació d'extractes:** cada moviment va al mes de la seva data; els comerços coneguts queden
+  plegats; selecció múltiple; regles per paraula clau («conté LIDL → Menjar+super»); detecta duplicats i
+  devolucions
 - Cercador de tots els apunts, exportació a CSV (Excel) i backups JSON
-- Pressupost mensual per categoria amb avisos
+- Pressupost mensual per categoria
 - Mode fosc (automàtic / clar / fosc) i funcionament sense connexió (només lectura)
+- Mòbil: barra de navegació inferior; escriptori: barra lateral
 
 ## Arxius
 
@@ -29,7 +36,7 @@ Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Su
 | --- | --- |
 | `index.html` | Tota l'app |
 | `sw.js` | Service worker (obrir l'app sense connexió) |
-| `manifest.webmanifest`, `icon-*.png` | PWA |
+| `manifest.webmanifest`, `icon-*.png`, `favicon-32.png` | PWA i logo |
 | `supabase/migracio.sql` | Migració i regles d'accés |
 | `test.html` | Pàgina de diagnòstic de connexió a Supabase |
 

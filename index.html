@@ -10,9 +10,10 @@
 <meta name="theme-color" content="#ffffff" id="meta-theme-color">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Despeses</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <!-- Versió fixada + integritat: una actualització automàtica de la llibreria no pot trencar l'app -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script>
@@ -30,106 +31,70 @@
     background:var(--surface); border:1px solid var(--border);
     border-radius:16px; padding:36px 32px; width:360px; max-width:92vw;
   }
-  .login-logo { font-family:'DM Mono',monospace; font-size:22px; color:var(--accent); font-weight:500; margin-bottom:6px; }
+  .login-logo { margin-bottom:8px; color: var(--text); }
   .login-sub { font-size:13px; color:var(--muted); margin-bottom:28px; }
   .login-tabs { display:flex; gap:4px; margin-bottom:20px; background:var(--surface2); border-radius:8px; padding:3px; }
-  .login-tab { flex:1; text-align:center; padding:7px; border-radius:6px; font-size:13px; cursor:pointer; border:none; background:none; font-family:'DM Sans',sans-serif; color:var(--muted); transition:all .15s; }
+  .login-tab { flex:1; text-align:center; padding:7px; border-radius:6px; font-size:13px; cursor:pointer; border:none; background:none; font-family:inherit; color:var(--muted); transition:all .15s; }
   .login-tab.active { background:var(--surface); color:var(--text); font-weight:600; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
   .login-error { font-size:12px; color:var(--danger); min-height:18px; margin-bottom:8px; }
   .login-spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.4); border-top-color:white; border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; margin-right:6px; }
 
   :root {
-    --bg: #f4f5f7;
-    --surface: #ffffff;
-    --surface2: #f0f1f3;
-    --border: #e0e2e7;
-    --accent: #2563eb;
-    --accent2: #0891b2;
-    --danger: #dc2626;
-    --text: #111827;
-    --muted: #6b7280;
-    --income: #16a34a;
-    --orange: #f5a060;
-    --row-alt: rgba(0,0,0,0.02);
-    --warn-bg: #fef9c3;
-    --warn-text: #713f12;
-    --warn-border: #fde047;
-    --err-bg: #fee2e2;
-    --zero-line: #94a3b8;
-    --shadow: rgba(0,0,0,0.12);
     color-scheme: light;
+    --bg: #F4F5F2; --surface: #FFFFFF; --surface2: #ECEEE9; --border: #DFE2DB;
+    --text: #17201B; --muted: #5E6862;
+    --accent: #1E6B52; --accent-ink: #FFFFFF; --accent2: #3B5BDB;
+    --danger: #C2410C; --income: #1E7A45; --orange: #B45309; --brand: #F2A516;
+    --row-alt: rgba(23,32,27,0.03); --warn-bg: #FDF1E9; --warn-text: #7C2D12; --warn-border: #E9A27D;
+    --err-bg: #FDECEA; --zero-line: #9AA39D; --shadow: rgba(23,32,27,0.14);
+    --snack-bg: #17201B; --snack-ink: #F4F5F2; --snack-action: #F2A516;
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-num: 'Inter', system-ui, -apple-system, sans-serif;
+    --radius: 14px;
   }
   /* DARK MODE: follows the system unless the user forced light; or forced dark */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #0f1115; --surface: #171a21; --surface2: #1f232c; --border: #2c313c;
-      --accent: #5b8def; --accent2: #22b8cf; --danger: #f06262; --text: #e6e8ec;
-      --muted: #9aa3b2; --income: #34c46a; --orange: #f5a060;
-      --row-alt: rgba(255,255,255,0.03); --warn-bg: #3a3214; --warn-text: #fde68a;
-      --warn-border: #6b5a12; --err-bg: #3b1717; --zero-line: #5b6474; --shadow: rgba(0,0,0,0.5);
+    color-scheme: dark;
+    --bg: #0F1311; --surface: #171C19; --surface2: #212823; --border: #2C342F;
+    --text: #EEF1EC; --muted: #9BA59F;
+    --accent: #5CC59A; --accent-ink: #0F1311; --accent2: #8DA6FF;
+    --danger: #F2905F; --income: #6BD49A; --orange: #F0B060; --brand: #F5B53A;
+    --row-alt: rgba(255,255,255,0.03); --warn-bg: #2E1E15; --warn-text: #F9C9A8; --warn-border: #8A4A26;
+    --err-bg: #3A1D17; --zero-line: #4A544E; --shadow: rgba(0,0,0,0.5);
+    --snack-bg: #EEF1EC; --snack-ink: #17201B; --snack-action: #1E6B52;
     }
   }
   :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #0f1115; --surface: #171a21; --surface2: #1f232c; --border: #2c313c;
-      --accent: #5b8def; --accent2: #22b8cf; --danger: #f06262; --text: #e6e8ec;
-      --muted: #9aa3b2; --income: #34c46a; --orange: #f5a060;
-      --row-alt: rgba(255,255,255,0.03); --warn-bg: #3a3214; --warn-text: #fde68a;
-      --warn-border: #6b5a12; --err-bg: #3b1717; --zero-line: #5b6474; --shadow: rgba(0,0,0,0.5);
+    color-scheme: dark;
+    --bg: #0F1311; --surface: #171C19; --surface2: #212823; --border: #2C342F;
+    --text: #EEF1EC; --muted: #9BA59F;
+    --accent: #5CC59A; --accent-ink: #0F1311; --accent2: #8DA6FF;
+    --danger: #F2905F; --income: #6BD49A; --orange: #F0B060; --brand: #F5B53A;
+    --row-alt: rgba(255,255,255,0.03); --warn-bg: #2E1E15; --warn-text: #F9C9A8; --warn-border: #8A4A26;
+    --err-bg: #3A1D17; --zero-line: #4A544E; --shadow: rgba(0,0,0,0.5);
+    --snack-bg: #EEF1EC; --snack-ink: #17201B; --snack-action: #1E6B52;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font);
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
   }
-  /* HEADER */
-  header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .header-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    height: 50px;
-    border-bottom: 1px solid var(--border);
-  }
-  .header-nav {
-    display: flex;
-    align-items: center;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 2px;
-    padding: 6px 12px;
-  }
-  .header-nav::-webkit-scrollbar { display: none; }
-  .logo { font-family: 'DM Mono', monospace; font-size: 15px; color: var(--accent); font-weight: 500; letter-spacing: -0.5px; white-space: nowrap; }
-  nav { display: contents; }
-  nav button {
-    background: none; border: none; color: var(--muted); cursor: pointer;
-    padding: 6px 14px; border-radius: 6px; font-size: 13px; font-family: 'DM Sans', sans-serif;
-    transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
-  }
-  nav button:hover { color: var(--text); background: var(--surface2); }
-  nav button.active { color: var(--accent); background: rgba(37,99,235,0.08); font-weight: 600; }
-  .header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
   .year-select {
-    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
-    padding: 5px 8px; border-radius: 6px; font-size: 13px; cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    height: 40px; padding: 0 10px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: inherit; width: auto;
   }
 
   /* LAYOUT */
-  .app { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .app { display: none; padding: 20px 24px 32px; max-width: 1280px; margin: 0 auto; }
   .app.visible { display: block; }
 
   /* CARDS ROW */
@@ -146,7 +111,7 @@
   .card.saving::before { background: var(--accent); }
   .card.fixed::before { background: var(--accent2); }
   .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
-  .card-value { font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500; }
+  .card-value { font-family: var(--font-num); font-size: 26px; font-weight: 500; }
   .card.income .card-value { color: var(--income); }
   .card.expense .card-value { color: var(--danger); }
   .card.saving .card-value { color: var(--accent); }
@@ -157,7 +122,7 @@
   .annual-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
   .annual-kpi { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
   .annual-kpi-label { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:6px; }
-  .annual-kpi-value { font-family:'DM Mono',monospace; font-size:22px; font-weight:600; }
+  .annual-kpi-value { font-family:var(--font-num); font-size:22px; font-weight:600; }
   .annual-kpi-sub { font-size:11px; color:var(--muted); margin-top:3px; }
   .annual-cat-bars { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
   .annual-cat-bars-title { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:12px; }
@@ -170,27 +135,30 @@
   }
   .section-title { font-size: 15px; font-weight: 600; }
   .btn {
-    background: var(--accent); color: #ffffff; border: none; cursor: pointer;
-    padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;
-    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+    background: var(--accent); color: var(--accent-ink); border: none; cursor: pointer;
+    min-height: 40px; padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+    font-family: inherit; transition: filter 0.15s, background 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
-  .btn:hover { background: #1d4ed8; }
+  .btn:hover { filter: brightness(0.93); }
+  .btn:disabled { opacity: .55; cursor: default; }
   .btn.ghost {
     background: transparent; color: var(--text); border: 1px solid var(--border);
   }
   .btn.ghost:hover { background: var(--surface2); }
-  .btn.danger { background: var(--danger); color: white; }
-  .btn.sm { padding: 4px 10px; font-size: 12px; }
+  .btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn.danger:hover { background: var(--warn-bg); filter: none; }
+  .btn.sm { min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: 8px; }
 
   /* MONTH GRID */
   .month-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
   .month-tab {
     background: var(--surface); border: 1px solid var(--border); color: var(--muted);
     padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
-    font-family: 'DM Mono', monospace; transition: all 0.15s;
+    font-family: var(--font-num); transition: all 0.15s;
   }
   .month-tab:hover { border-color: var(--accent); color: var(--accent); }
-  .month-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(37,99,235,0.06); }
+  .month-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(30,107,82,0.06); }
 
   /* EXPENSES TABLE */
   .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
@@ -198,7 +166,7 @@
   th {
     background: var(--surface2); text-align: left; padding: 11px 16px;
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
-    font-family: 'DM Mono', monospace;
+    font-family: var(--font-num);
   }
   td { padding: 10px 16px; border-top: 1px solid var(--border); vertical-align: middle; }
   tr:hover td { background: var(--row-alt); }
@@ -206,24 +174,30 @@
     display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 11px;
     font-weight: 500; background: var(--surface2); color: var(--muted);
   }
-  .fixed-tag { color: var(--accent2); font-size: 11px; font-family: 'DM Mono', monospace; font-weight: 600; }
-  .amount-cell { font-family: 'DM Mono', monospace; font-weight: 500; }
+  .fixed-tag { color: var(--accent2); font-size: 11px; font-family: var(--font-num); font-weight: 600; }
+  .amount-cell { font-family: var(--font-num); font-weight: 500; }
   .notes-cell { color: var(--muted); font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .action-cell { display: flex; gap: 6px; }
   input[type=number], input[type=text], textarea, select {
-    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
-    padding: 7px 10px; border-radius: 6px; font-size: 13px; font-family: 'DM Sans', sans-serif;
-    width: 100%; outline: none; transition: border 0.15s;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    min-height: 40px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-family: inherit;
+    width: 100%; outline: none; transition: border 0.15s, box-shadow 0.15s;
   }
+  input[type=search], input[type=email], input[type=password] {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    min-height: 40px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-family: inherit; width: 100%; outline: none;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px rgba(30,107,82,0.25); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   input:focus, textarea:focus, select:focus { border-color: var(--accent); }
   textarea { resize: vertical; min-height: 60px; }
 
   /* ANNUAL VIEW */
   .annual-grid { display: grid; grid-template-columns: 200px repeat(12,1fr); gap: 0; }
-  .ag-head { background: var(--surface2); padding: 8px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-family: 'DM Mono', monospace; border: 1px solid var(--border); }
-  .ag-cell { padding: 7px 10px; font-family: 'DM Mono', monospace; font-size: 12px; border: 1px solid var(--border); text-align: right; }
-  .ag-label { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 7px 12px; border: 1px solid var(--border); }
-  .ag-row-total { background: rgba(37,99,235,0.04); }
+  .ag-head { background: var(--surface2); padding: 8px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-family: var(--font-num); border: 1px solid var(--border); }
+  .ag-cell { padding: 7px 10px; font-family: var(--font-num); font-size: 12px; border: 1px solid var(--border); text-align: right; }
+  .ag-label { font-family: inherit; font-size: 12px; padding: 7px 12px; border: 1px solid var(--border); }
+  .ag-row-total { background: rgba(30,107,82,0.04); }
   .ag-row-total .ag-cell, .ag-row-total .ag-label { color: var(--accent); font-weight: 600; }
   .ag-row-income .ag-cell { color: var(--income); }
   .ag-row-saving .ag-cell { color: var(--accent); }
@@ -242,32 +216,33 @@
   .bar-label { width: 130px; font-size: 12px; color: var(--muted); text-align: right; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .bar-track { flex: 1; height: 20px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; background: var(--accent); }
-  .bar-value { min-width: 70px; white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); }
+  .bar-value { min-width: 70px; white-space: nowrap; font-family: var(--font-num); font-size: 11px; color: var(--text); }
 
   /* LINE CHART manual */
   .line-svg { width: 100%; height: 180px; }
 
   /* MODAL */
   .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: none; position: fixed; inset: 0; background: rgba(15,19,17,0.55);
     z-index: 200; align-items: center; justify-content: center;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    padding: 28px; width: 440px; max-width: 96vw; max-height: 90vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px; width: 460px; max-width: 96vw; max-height: 90vh; overflow-y: auto;
   }
-  .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+  .modal h3 { font-size: 19px; font-weight: 700; margin-bottom: 18px; }
   .form-row { margin-bottom: 14px; }
-  .form-label { font-size: 12px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-label { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
   .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
   .checkbox-row { display: flex; align-items: center; gap: 8px; }
   input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); }
 
   /* TOAST */
   .toast {
-    position: fixed; bottom: 24px; right: 24px; background: var(--accent); color: #ffffff;
-    padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 13px;
+    position: fixed; bottom: 24px; right: 24px; background: var(--accent); color: var(--accent-ink);
+    padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 14px; max-width: min(420px, calc(100vw - 32px));
+    box-shadow: 0 8px 24px var(--shadow);
     z-index: 300; opacity: 0; transform: translateY(10px);
     transition: all 0.3s; pointer-events: none;
   }
@@ -275,21 +250,21 @@
 
   .empty-state { text-align: center; padding: 48px; color: var(--muted); font-size: 14px; }
 
-  .pending-badge { font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace;vertical-align:middle;margin-left:4px; }
+  .pending-badge { font-size:10px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:4px;font-family:var(--font-num);vertical-align:middle;margin-left:4px; }
   tr.is-pending td { opacity:0.5; font-style:italic; }
 
   /* IMPORT & MERCHANTS */
   .review-item { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; }
-  .review-merchant { font-size:13px; font-weight:600; font-family:'DM Mono',monospace; }
+  .review-merchant { font-size:13px; font-weight:600; font-family:var(--font-num); }
   .review-meta { font-size:11px; color:var(--muted); margin-top:2px; }
-  .review-amount { font-family:'DM Mono',monospace; font-size:15px; font-weight:600; color:var(--danger); white-space:nowrap; }
+  .review-amount { font-family:var(--font-num); font-size:15px; font-weight:600; color:var(--danger); white-space:nowrap; }
   .review-selects { display:flex; gap:8px; margin-top:8px; grid-column:1/-1; }
   .known-badge { color:var(--income); font-size:10px; font-weight:700; margin-left:6px; }
   .merchant-group { margin-bottom:20px; }
   .merchant-group-title { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:8px 0 6px; border-bottom:1px solid var(--border); margin-bottom:8px; font-weight:600; }
   .merchant-row { display:flex; align-items:center; gap:12px; padding:7px 0; border-bottom:1px solid var(--border); }
   .merchant-row:last-child { border-bottom:none; }
-  .merchant-name { flex:1; font-size:13px; font-family:'DM Mono',monospace; }
+  .merchant-name { flex:1; font-size:13px; font-family:var(--font-num); }
   .merchant-count { font-size:11px; color:var(--muted); width:60px; text-align:right; }
   .spinner { display:inline-block; width:14px; height:14px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:6px; }
   @keyframes spin { to { transform:rotate(360deg); } }
@@ -304,15 +279,15 @@
   .detail-table tr:last-child td { border-bottom: none; }
   .detail-table tr:hover td { background: var(--surface2); }
   .detail-total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--border); font-weight: 600; }
-  .detail-total-val { font-family: 'DM Mono', monospace; font-size: 18px; color: var(--accent); }
+  .detail-total-val { font-family: var(--font-num); font-size: 18px; color: var(--accent); }
   .ag-cell-link { cursor: pointer; }
-  .ag-cell-link:hover { background: rgba(37,99,235,0.07) !important; color: var(--accent); text-decoration: underline; }
+  .ag-cell-link:hover { background: rgba(30,107,82,0.07) !important; color: var(--accent); text-decoration: underline; }
   .cat-badge-link { cursor: pointer; }
-  .cat-badge-link:hover { background: rgba(37,99,235,0.1); color: var(--accent); }
+  .cat-badge-link:hover { background: rgba(30,107,82,0.1); color: var(--accent); }
 
   .data-menu-item {
     display:block; width:100%; text-align:left; background:none; border:none;
-    padding:9px 14px; font-size:13px; font-family:'DM Sans',sans-serif;
+    padding:9px 14px; font-size:13px; font-family:inherit;
     color:var(--text); cursor:pointer; border-radius:7px; transition:background 0.12s;
   }
   .data-menu-item:hover { background:var(--surface2); }
@@ -324,16 +299,16 @@
     .cat-badge { font-size:11px; padding:2px 6px; }
   }
   /* FORMAT CONFIGURATOR */
-  .fmt-line { display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:6px; font-family:'DM Mono',monospace; font-size:12px; background:var(--surface2); border:1px solid var(--border); cursor:pointer; transition:border-color 0.15s; }
+  .fmt-line { display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:6px; font-family:var(--font-num); font-size:12px; background:var(--surface2); border:1px solid var(--border); cursor:pointer; transition:border-color 0.15s; }
   .fmt-line:hover { border-color: var(--accent); }
-  .fmt-line.sel-name  { border-color:var(--accent); background:rgba(37,99,235,0.07); }
-  .fmt-line.sel-date  { border-color:var(--income); background:rgba(22,163,74,0.07); }
-  .fmt-line.sel-amount{ border-color:var(--danger); background:rgba(220,38,38,0.07); }
+  .fmt-line.sel-name  { border-color:var(--accent); background:rgba(30,107,82,0.07); }
+  .fmt-line.sel-date  { border-color:var(--income); background:rgba(30,122,69,0.07); }
+  .fmt-line.sel-amount{ border-color:var(--danger); background:rgba(194,65,12,0.07); }
   .fmt-line.sel-skip  { opacity:0.4; text-decoration:line-through; }
   .fmt-pill { font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; white-space:nowrap; }
-  .fmt-pill-name   { background:rgba(37,99,235,0.15); color:var(--accent); }
-  .fmt-pill-date   { background:rgba(22,163,74,0.15); color:var(--income); }
-  .fmt-pill-amount { background:rgba(220,38,38,0.15); color:var(--danger); }
+  .fmt-pill-name   { background:rgba(30,107,82,0.15); color:var(--accent); }
+  .fmt-pill-date   { background:rgba(30,122,69,0.15); color:var(--income); }
+  .fmt-pill-amount { background:rgba(194,65,12,0.15); color:var(--danger); }
   .fmt-pill-skip   { background:var(--surface2); color:var(--muted); }
 
   /* SEARCH */
@@ -353,8 +328,8 @@
   .analysis-summary { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
   .an-card { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:9px 14px; display:flex; align-items:center; gap:12px; }
   .an-card-label { font-size:10px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); margin-bottom:2px; }
-  .an-card-value { font-family:'DM Mono',monospace; font-size:15px; font-weight:600; }
-  .an-card-delta { font-size:12px; margin-top:4px; font-family:'DM Mono',monospace; }
+  .an-card-value { font-family:var(--font-num); font-size:15px; font-weight:600; }
+  .an-card-delta { font-size:12px; margin-top:4px; font-family:var(--font-num); }
   .delta-pos { color:var(--income); }
   .delta-neg { color:var(--danger); }
   .delta-neu { color:var(--muted); }
@@ -362,8 +337,8 @@
   .analysis-table th { background:var(--surface2); padding:9px 14px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); border:1px solid var(--border); white-space:nowrap; }
   .analysis-table td { padding:9px 14px; border:1px solid var(--border); vertical-align:middle; }
   .analysis-table tr:hover td { background:var(--row-alt); }
-  .an-new-badge { background:rgba(22,163,74,0.1); color:var(--income); font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px; }
-  .an-gone-badge { background:rgba(220,38,38,0.08); color:var(--danger); font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px; }
+  .an-new-badge { background:rgba(30,122,69,0.1); color:var(--income); font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px; }
+  .an-gone-badge { background:rgba(194,65,12,0.08); color:var(--danger); font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px; }
   .an-bar-wrap { display:flex; align-items:center; gap:8px; }
   .an-bar { height:6px; border-radius:3px; transition:width .3s; }
 
@@ -379,13 +354,167 @@
     .card-value { font-size: 19px; }
     .app { padding: 12px; }
   }
+
+  /* ===== v6 SHELL ===== */
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #shell { min-height: 100vh; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand-name { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  :root[data-theme="dark"] .brand-mark rect:first-child { fill: #2A322D; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand-mark rect:first-child { fill: #2A322D; } }
+  svg[viewBox="0 0 24 24"] { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .icon-btn:hover { background: var(--surface2); }
+
+  .topbar { position: sticky; top: 0; z-index: 100; display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); background: var(--bg); }
+  .sidebar { display: none; }
+  .bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); height: calc(68px + env(safe-area-inset-bottom)); }
+  .bottomnav > button { background:none; border:none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 500; display:flex; flex-direction:column; align-items:center; gap:3px; padding: 8px 0; cursor:pointer; min-height: 52px; }
+  .bottomnav > button svg { width: 22px; height: 22px; }
+  .bottomnav > button.active { color: var(--accent); font-weight: 700; }
+  .fab-slot { display:flex; justify-content:center; }
+  .fab { width: 56px; height: 56px; border-radius: 18px; border: none; background: var(--accent); color: var(--accent-ink); display:flex; align-items:center; justify-content:center; margin-top: -24px; box-shadow: 0 6px 16px var(--shadow); cursor: pointer; }
+  .fab svg { width: 26px; height: 26px; stroke-width: 2.4; }
+  .main-col { padding-bottom: calc(96px + env(safe-area-inset-bottom)); min-width: 0; }
+
+  @media (min-width: 900px) {
+    #shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar { display:flex; flex-direction:column; gap:20px; position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 22px 14px; background: var(--surface); border-right: 1px solid var(--border); }
+    .sidebar .brand { padding: 0 8px; }
+    .side-add { min-height: 44px; }
+    .side-add svg { flex-shrink: 0; }
+    .side-nav { display:flex; flex-direction:column; gap:2px; }
+    .side-nav button { display:flex; align-items:center; gap:10px; min-height: 42px; padding: 0 10px; border-radius: 10px; border:none; background:none; color: var(--text); font: inherit; font-size: 15px; text-align:left; cursor:pointer; }
+    .side-nav button svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .side-nav button:hover { background: var(--surface2); }
+    .side-nav button.active { background: rgba(30,107,82,0.12); color: var(--accent); font-weight: 600; }
+    .side-foot { margin-top: auto; padding: 0 10px; font-size: 12px; color: var(--muted); }
+    .topbar, .bottomnav { display: none; }
+    .main-col { padding-bottom: 24px; }
+  }
+
+  /* views */
+  .view-title { font-size: 24px; font-weight: 700; margin-bottom: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; }
+  .panel-title { font-family: var(--font); font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .resum-bar { display:none; max-width: 1280px; margin: 0 auto; padding: 16px 24px 0; }
+  .resum-bar.visible { display:block; }
+  .resum-bar-row { display:flex; align-items:center; justify-content:space-between; gap: 12px; margin-bottom: 12px; }
+  .resum-bar h1 { font-size: 24px; font-weight: 700; }
+  .year-label { display:flex; align-items:center; gap:6px; font-size: 13px; color: var(--muted); }
+  .segmented { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface2); max-width: 480px; }
+  .segmented button { min-height: 36px; border-radius: 9px; border: none; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .segmented button.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
+
+  /* month view */
+  .month-switch { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 16px; max-width: 520px; }
+  .month-switch h1 { font-size: 22px; font-weight: 700; text-align: center; flex: 1; }
+  .mes-grid { display:grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mes-col { display:flex; flex-direction:column; gap: 14px; min-width: 0; }
+  @media (min-width: 1100px) { .mes-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; } .month-switch { max-width: none; justify-content: flex-start; } .month-switch h1 { flex: 0 1 auto; min-width: 230px; } }
+  .summary { display:flex; flex-direction:column; gap: 14px; padding: 18px; }
+  .summary .label { font-size: 13px; color: var(--muted); }
+  .summary-top { display:flex; flex-wrap: wrap; justify-content:space-between; align-items:flex-start; gap: 8px 10px; }
+  .summary .big { font-family: var(--font-display); font-size: clamp(28px, 8vw, 34px); font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; white-space: nowrap; }
+  .summary .big.neg { color: var(--danger); }
+  .pill { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--surface2); white-space: nowrap; }
+  .summary-pair { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .summary-pair > div { background: var(--surface2); border-radius: 12px; padding: 10px 12px; }
+  .summary .mid { font-size: 17px; font-weight: 600; margin-top: 2px; }
+  .summary .mid.income { color: var(--income); }
+  .insights { display:flex; flex-direction:column; gap: 6px; font-size: 13px; color: var(--muted); }
+  .insights:empty { display:none; }
+  .insights > div { display:flex; align-items:flex-start; gap: 8px; }
+  .insights svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+  .insights b { color: var(--text); }
+  .alerts { display:flex; flex-direction:column; gap: 8px; }
+  .alert { display:flex; align-items:center; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
+  .alert svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .alert .grow { flex: 1; min-width: 0; }
+  .alert.over { background: var(--warn-bg); border-color: var(--danger); }
+  .alert.over svg, .alert.over .pct { color: var(--danger); }
+  .alert.near { border-color: var(--warn-border); }
+  .alert .pct { font-weight: 700; white-space: nowrap; }
+  .cat-bars { display:flex; flex-direction:column; gap: 4px; }
+  .cat-bar { display:block; width:100%; background:none; border:none; color: var(--text); font: inherit; text-align:left; padding: 6px 0; cursor:pointer; border-radius: 8px; }
+  .cat-bar:hover .cat-bar-name { color: var(--accent); }
+  .cat-bar-top { display:flex; justify-content:space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
+  .cat-bar-top .muted { color: var(--muted); }
+  .cat-bar-top .over { color: var(--danger); }
+  .cat-bar-track { position: relative; height: 8px; border-radius: 4px; background: var(--surface2); }
+  .cat-bar-fill { height: 8px; border-radius: 4px; }
+  .cat-bar-mark { position:absolute; top:-3px; width:2px; height:14px; background: var(--text); opacity: .55; }
+
+  /* transaction list */
+  .list-head { display:flex; align-items:center; justify-content:space-between; gap: 8px; }
+  .list-head h2 { font-size: 17px; font-weight: 700; }
+  .day-title { margin: 12px 2px 6px; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .day-title:first-child { margin-top: 0; }
+  .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .tx { width: 100%; display:flex; align-items:center; gap: 12px; padding: 11px 14px; background:none; border:none; border-top: 1px solid var(--border); color: var(--text); font: inherit; text-align:left; cursor:pointer; min-height: 60px; }
+  .tx:first-child { border-top: none; }
+  .tx:hover { background: var(--row-alt); }
+  .tx.is-pending { opacity: .55; }
+  .cat-icon { width: 38px; height: 38px; border-radius: 11px; display:inline-flex; align-items:center; justify-content:center; flex-shrink: 0; }
+  .cat-icon svg { width: 18px; height: 18px; }
+  .cat-icon.sm { width: 30px; height: 30px; border-radius: 9px; }
+  .cat-icon.sm svg { width: 15px; height: 15px; }
+  .tx-main { flex: 1; min-width: 0; display:flex; flex-direction:column; }
+  .tx-title { font-size: 15px; font-weight: 600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tx-sub { font-size: 13px; color: var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tx-amt { font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+  /* snackbar (undo) */
+  .snackbar { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 320; display:flex; align-items:center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 14px; background: var(--snack-bg); color: var(--snack-ink); font-size: 14px; box-shadow: 0 8px 24px var(--shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: all .2s; }
+  .snackbar.show { opacity: 1; transform: none; pointer-events: auto; }
+  .snackbar span { flex: 1; }
+  .snackbar button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: none; color: var(--snack-action); font: inherit; font-weight: 700; cursor: pointer; }
+  @media (min-width: 900px) { .snackbar { left: 272px; right: auto; bottom: 24px; min-width: 340px; } }
+
+  /* menu (Més) */
+  .menu-group { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; max-width: 640px; }
+  .menu-group-title { padding: 12px 16px 4px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .menu-item { width: 100%; display:flex; align-items:center; gap: 12px; min-height: 52px; padding: 0 16px; background: none; border: none; border-top: 1px solid var(--border); color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+  .menu-group .menu-item:first-child, .menu-group-title + .menu-item { border-top: none; }
+  .menu-item svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
+  .menu-item:hover { background: var(--row-alt); }
+  .menu-item.danger, .menu-item.danger svg { color: var(--danger); }
+  .menu-foot { font-size: 12px; color: var(--muted); padding: 0 4px; }
+
+  /* category view */
+  .cv-stats { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
+  .cv-stats > div { background: var(--surface2); border-radius: 12px; padding: 10px 12px; }
+  .cv-stats .label { font-size: 12px; color: var(--muted); }
+  .cv-stats .v { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .cv-chart { position: relative; height: 170px; display:grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 6px; align-items: end; }
+  .cv-chart .b { border-radius: 6px 6px 3px 3px; min-height: 2px; }
+  .cv-budget { position:absolute; left:0; right:0; border-top: 2px dashed var(--text); opacity: .45; }
+  .cv-months { display:grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 6px; font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+  /* import review v6 */
+  .rv-bulk { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--surface2); display:flex; flex-wrap: wrap; align-items:center; gap: 8px; }
+  .rv-known-bar { display:flex; align-items:center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface2); font-size: 14px; }
+  .rv-suggest { border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; display:flex; flex-direction:column; gap: 8px; font-size: 14px; }
+  .rv-suggest .t { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  .rv-sel { width: 20px !important; height: 20px !important; margin-top: 2px; flex-shrink: 0; }
+
+  @media (max-width: 600px) {
+    .app { padding: 6px 16px 24px; }
+    .resum-bar { padding: 8px 16px 0; }
+    .modal-bg { align-items: flex-end; }
+    .modal { width: 100% !important; max-width: 100vw; border-radius: 22px 22px 0 0; max-height: 92vh; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
+    input[type=number], input[type=text], input[type=search], input[type=email], input[type=password], textarea, select { font-size: 16px; min-height: 44px; }
+    .toast { left: 16px; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); text-align: center; }
+    .cv-stats .v { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
 
 <div id="loginScreen">
   <div class="login-card">
-    <div class="login-logo">despeses//</div>
+    <div class="login-logo brand"><svg width="34" height="34" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#17201B"/><rect x="28" y="34" width="64" height="12" rx="6" fill="#F2A516"/><rect x="28" y="54" width="46" height="12" rx="6" fill="#F4F5F2"/><rect x="28" y="74" width="28" height="12" rx="6" fill="#8FA399"/></svg><span class="brand-name" style="font-size:26px">despeses</span></div>
     <div class="login-sub">Gestió de despeses personals</div>
     <div class="login-tabs">
       <button class="login-tab active" onclick="showLoginTab('login')">Entrar</button>
@@ -413,94 +542,84 @@
 </div>
 
 <div id="diag" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--warn-bg);color:var(--warn-text);padding:10px 16px;font-family:monospace;font-size:13px;border-bottom:1px solid var(--warn-border)">Iniciant...</div>
-<header>
-  <div class="header-top">
-    <div class="logo">despeses// <span style="font-size:10px;opacity:0.5;font-weight:300">v5.0</span></div>
-    <div class="header-right">
-      <select class="year-select" id="yearSelect" onchange="onYearChange()"></select>
-      <button class="btn" style="font-size:12px;padding:5px 12px;white-space:nowrap" onclick="openImportModal()">↓ Importar</button>
-      <div style="position:relative">
-        <button class="btn ghost" style="font-size:12px;padding:5px 10px" onclick="toggleDataMenu()" id="dataMenuBtn">⚙</button>
-        <div id="dataMenu" style="display:none;position:absolute;right:0;top:36px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 20px var(--shadow);z-index:200;min-width:210px;padding:6px">
-          <button class="data-menu-item" onclick="exportBackup()">↑ Exportar backup</button>
-          <button class="data-menu-item" onclick="document.getElementById('importBackupFile').click()">↓ Restaurar backup</button>
-          <input type="file" id="importBackupFile" accept=".json" style="display:none" onchange="importBackup(event)">
-          <button class="data-menu-item" onclick="exportCsvAll()">⬇ Exportar tot a CSV (Excel)</button>
-          <div style="border-top:1px solid var(--border);margin:4px 0"></div>
-          <button class="data-menu-item" id="themeMenuItem" onclick="cycleTheme()">◐ Tema: Automàtic</button>
-          <div style="border-top:1px solid var(--border);margin:4px 0"></div>
-          <button class="data-menu-item" onclick="openResetModal()">↺ Esborrar dades...</button>
-        <div style="border-top:1px solid var(--border);margin:4px 0"></div>
-        <button class="data-menu-item" style="color:var(--danger)" onclick="doLogout()">⏻ Tancar sessió</button>
-        </div>
-      </div>
-    </div>
+<div id="shell">
+<aside class="sidebar" aria-label="Menú">
+  <div class="brand">
+    <svg class="brand-mark" width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#17201B"/><rect x="28" y="34" width="64" height="12" rx="6" fill="#F2A516"/><rect x="28" y="54" width="46" height="12" rx="6" fill="#F4F5F2"/><rect x="28" y="74" width="28" height="12" rx="6" fill="#8FA399"/></svg>
+    <span class="brand-name">despeses</span>
   </div>
-  <div class="header-nav">
-    <nav>
-      <button class="active" onclick="showTab('mes')">Mes</button>
-      <button onclick="showTab('cercar')">Cercar</button>
-      <button onclick="showTab('anual')">Anual</button>
-      <button onclick="showTab('grafics')">Gràfics</button>
-      <button onclick="showTab('categories')">Categories</button>
-      <button onclick="showTab('merchants')">Comerços</button>
-      <button onclick="showTab('analisi')">Anàlisi</button>
-      <button onclick="showTab('historic')">Historial</button>
-    </nav>
+  <button class="btn side-add" onclick="openAddModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Afegir</button>
+  <nav class="side-nav" aria-label="Navegació principal">
+    <button data-nav="mes" class="active" onclick="showTab('mes')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Mes</button>
+    <button data-nav="cercar" onclick="showTab('cercar')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Cercar</button>
+    <button data-nav="resum" onclick="showTab('resum')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resum</button>
+    <button onclick="openImportModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Importar</button>
+    <button data-nav="categories" onclick="showTab('categories')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Categories</button>
+    <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
+    <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
+  </nav>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.0</span></div>
+</aside>
+
+<div class="main-col">
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" width="26" height="26" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#17201B"/><rect x="28" y="34" width="64" height="12" rx="6" fill="#F2A516"/><rect x="28" y="54" width="46" height="12" rx="6" fill="#F4F5F2"/><rect x="28" y="74" width="28" height="12" rx="6" fill="#8FA399"/></svg>
+    <span class="brand-name">despeses</span>
   </div>
+  <button class="icon-btn" onclick="openImportModal()" aria-label="Importar extracte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
 </header>
+
+<!-- RESUM: sub-navigation shared by L'any / Comparar / Nòmines -->
+<div class="resum-bar" id="resumBar">
+  <div class="resum-bar-row">
+    <h1>Resum</h1>
+    <label class="year-label" id="yearLabel">Any <select class="year-select" id="yearSelect" onchange="onYearChange()"></select></label>
+  </div>
+  <div class="segmented" role="tablist" aria-label="Vistes del resum">
+    <button role="tab" data-resum="anual" onclick="showTab('anual')">L'any</button>
+    <button role="tab" data-resum="analisi" onclick="showTab('analisi')">Comparar</button>
+    <button role="tab" data-resum="historic" onclick="showTab('historic')">Nòmines</button>
+  </div>
+</div>
 
 <!-- MES VIEW -->
 <div class="app visible" id="tab-mes">
-  <div class="cards">
-    <div class="card income">
-      <div class="card-label">Nòmina</div>
-      <div class="card-value" id="c-nomina">—</div>
-      <div class="card-sub" id="c-nomina-anual"></div>
-    </div>
-    <div class="card expense">
-      <div class="card-label">Despeses</div>
-      <div class="card-value" id="c-despeses">—</div>
-    </div>
-    <div class="card saving">
-      <div class="card-label">Estalvi</div>
-      <div class="card-value" id="c-estalvi">—</div>
-    </div>
-    <div class="card fixed">
-      <div class="card-label">Fixes</div>
-      <div class="card-value" id="c-fixes">—</div>
-      <div class="card-sub" id="c-variable"></div>
-    </div>
+  <div class="month-switch">
+    <button class="icon-btn" onclick="shiftMonth(-1)" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <h1 id="mesTitle">—</h1>
+    <button class="icon-btn" onclick="shiftMonth(1)" aria-label="Mes següent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
-
-  <div class="month-tabs" id="monthTabs"></div>
-
-  <div id="budgetAlerts" style="display:none;margin-bottom:16px"></div>
-
-  <div class="chart-card" id="monthBarWrap" style="margin-bottom:16px">
-    <div class="chart-title">Despeses per categoria — <span id="monthBarTitle"></span></div>
-    <div class="bar-chart" id="monthBarChart"></div>
-  </div>
-
-  <div class="section-header">
-    <div class="section-title" id="mesTitle">Despeses del mes</div>
-    <button class="btn" onclick="openAddModal()">+ Afegir despesa</button>
-  </div>
-
-  <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border)">
-    <table style="width:100%;min-width:480px;border-collapse:collapse">
-      <thead>
-        <tr id="expenseTableHead">
-          <th style="background:var(--surface2);padding:11px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;cursor:pointer;user-select:none" onclick="sortTable('day')">Dia <span id="sort-day"></span></th>
-          <th style="background:var(--surface2);padding:11px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;cursor:pointer;user-select:none" onclick="sortTable('cat')">Categoria <span id="sort-cat"></span></th>
-          <th style="background:var(--surface2);padding:11px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;cursor:pointer;user-select:none" onclick="sortTable('amount')">Import <span id="sort-amount"></span></th>
-          <th style="background:var(--surface2);padding:11px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;cursor:pointer;user-select:none" onclick="sortTable('type')">Tipus <span id="sort-type"></span></th>
-          <th style="background:var(--surface2);padding:11px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap;cursor:pointer;user-select:none" onclick="sortTable('notes')">Notes <span id="sort-notes"></span></th>
-          <th style="background:var(--surface2);padding:11px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap">Accions</th>
-        </tr>
-      </thead>
-      <tbody id="expenseTable"></tbody>
-    </table>
+  <div class="mes-grid">
+    <div class="mes-col">
+      <section class="panel summary" aria-label="Resum del mes">
+        <div class="summary-top">
+          <div>
+            <div class="label">Estalvi del mes</div>
+            <div class="big" id="c-estalvi">—</div>
+          </div>
+          <span class="pill" id="c-estalvi-pct"></span>
+        </div>
+        <div class="summary-pair">
+          <div><div class="label">Ingressos</div><div class="mid income" id="c-nomina">—</div></div>
+          <div><div class="label">Despeses</div><div class="mid" id="c-despeses">—</div></div>
+        </div>
+        <div class="insights" id="c-insights"></div>
+      </section>
+      <div id="budgetAlerts" class="alerts" style="display:none"></div>
+      <div id="fixedAlerts" class="alerts" style="display:none"></div>
+      <section class="panel" id="monthBarWrap">
+        <h2 class="panel-title">Per categoria <span id="monthBarTitle" class="sr-only"></span></h2>
+        <div class="cat-bars" id="monthBarChart"></div>
+      </section>
+    </div>
+    <div class="mes-col">
+      <div class="list-head">
+        <h2>Moviments</h2>
+        <button class="btn sm ghost" onclick="openAddModal()">+ Afegir</button>
+      </div>
+      <div id="expenseList" aria-live="polite"></div>
+    </div>
   </div>
 </div>
 
@@ -646,15 +765,15 @@
         <div style="border-top:2px solid var(--border);margin-top:14px;padding-top:14px">
           <div style="display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13px">
             <span style="color:var(--muted)">Comissió</span>
-            <span id="hc-r-com" style="font-family:'DM Mono',monospace;text-align:right;font-weight:600"></span>
+            <span id="hc-r-com" style="font-family:var(--font-num);text-align:right;font-weight:600"></span>
             <span style="color:var(--muted)">Plus objectiu</span>
-            <span id="hc-r-plus" style="font-family:'DM Mono',monospace;text-align:right;font-weight:600"></span>
+            <span id="hc-r-plus" style="font-family:var(--font-num);text-align:right;font-weight:600"></span>
             <span style="color:var(--muted)">Total brut</span>
-            <span id="hc-r-brut" style="font-family:'DM Mono',monospace;text-align:right;font-weight:600"></span>
+            <span id="hc-r-brut" style="font-family:var(--font-num);text-align:right;font-weight:600"></span>
             <span style="color:var(--muted)">Total deduccions</span>
-            <span id="hc-r-ded" style="font-family:'DM Mono',monospace;text-align:right;color:var(--danger)"></span>
+            <span id="hc-r-ded" style="font-family:var(--font-num);text-align:right;color:var(--danger)"></span>
             <span style="font-weight:700;font-size:15px">NET</span>
-            <span id="hc-r-net" style="font-family:'DM Mono',monospace;text-align:right;font-weight:700;font-size:18px;color:var(--income)"></span>
+            <span id="hc-r-net" style="font-family:var(--font-num);text-align:right;font-weight:700;font-size:18px;color:var(--income)"></span>
           </div>
         </div>
       </div>
@@ -666,7 +785,7 @@
 <!-- GRAFICS VIEW -->
 <div class="app" id="tab-grafics">
   <div class="charts-grid">
-    <div class="chart-card">
+    <div class="chart-card" style="display:none">
       <div class="chart-title">Despeses per categoria (any)</div>
       <div class="bar-chart" id="catBarChart"></div>
     </div>
@@ -702,11 +821,22 @@
 <div class="app" id="tab-merchants">
   <div class="section-header">
     <div>
-      <div class="section-title">Comerços coneguts</div>
+      <h1 class="view-title" style="margin:0">Comerços i regles</h1>
       <div id="merchantCount" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
     </div>
     <input type="text" id="merchantSearch" placeholder="Cercar comerç..." style="width:220px" oninput="renderMerchants()">
   </div>
+  <section class="panel" style="margin-bottom:18px">
+    <h2 class="panel-title">Regles per paraula clau</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Quan importes un extracte, si el nom d'un moviment conté la paraula, se li posa la categoria (si el comerç encara no és conegut).</p>
+    <div id="rulesList"></div>
+    <form onsubmit="addRuleFromForm(event)" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <input type="text" id="rule-kw" placeholder="Paraula, p. ex. LIDL" aria-label="Paraula clau" style="flex:1;min-width:150px;width:auto">
+      <select id="rule-cat" aria-label="Categoria" style="flex:1;min-width:150px;width:auto"></select>
+      <button class="btn" type="submit">Afegir regla</button>
+    </form>
+  </section>
+  <h2 class="panel-title" style="font-size:17px">Comerços coneguts</h2>
   <div id="merchantsContainer"></div>
 </div>
 
@@ -726,6 +856,42 @@
     </table>
   </div>
 </div>
+
+<!-- MÉS / CONFIGURACIÓ VIEW -->
+<div class="app" id="tab-more">
+  <h1 class="view-title">Més</h1>
+  <div class="menu-group">
+    <button class="menu-item" onclick="openImportModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Importar extracte</span></button>
+    <button class="menu-item" onclick="showTab('categories')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Categories i pressupostos</span></button>
+    <button class="menu-item" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg><span>Comerços i regles</span></button>
+  </div>
+  <div class="menu-group">
+    <div class="menu-group-title">Dades</div>
+    <button class="menu-item" onclick="exportBackup()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span>Exportar backup</span></button>
+    <button class="menu-item" onclick="document.getElementById('importBackupFile').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Restaurar backup</span></button>
+    <input type="file" id="importBackupFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="menu-item" onclick="exportCsvAll()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Exportar tot a CSV (Excel)</span></button>
+  </div>
+  <div class="menu-group">
+    <div class="menu-group-title">Aparença i compte</div>
+    <button class="menu-item" id="themeMenuItem" onclick="cycleTheme()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><span>Tema: Automàtic</span></button>
+    <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
+    <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
+  </div>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.0</p>
+</div>
+</div><!-- /.main-col -->
+
+<nav class="bottomnav" aria-label="Navegació principal">
+  <button data-nav="mes" class="active" onclick="showTab('mes')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Mes</button>
+  <button data-nav="cercar" onclick="showTab('cercar')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Cercar</button>
+  <div class="fab-slot"><button class="fab" onclick="openAddModal()" aria-label="Afegir despesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <button data-nav="resum" onclick="showTab('resum')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resum</button>
+  <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Més</button>
+</nav>
+</div><!-- /#shell -->
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite"><span id="snackbarText"></span><button type="button" id="snackbarAction">Desfer</button></div>
 
 <!-- ADD/EDIT EXPENSE MODAL -->
 <div class="modal-bg" id="expenseModal">
@@ -777,6 +943,7 @@
       </label>
     </div>
     <div class="form-actions">
+      <button class="btn danger" id="f-delete" style="margin-right:auto;display:none" onclick="deleteFromModal()">Esborrar</button>
       <button class="btn ghost" onclick="closeModal('expenseModal')">Cancel·lar</button>
       <button class="btn" onclick="saveExpense()">Guardar</button>
     </div>
@@ -802,6 +969,38 @@
     <div class="form-actions">
       <button class="btn ghost" onclick="closeModal('catModal')">Cancel·lar</button>
       <button class="btn" onclick="saveCat()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORY EVOLUTION -->
+<div class="modal-bg" id="categoryModal">
+  <div class="modal" style="width:560px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <span id="cv-icon"></span>
+      <div style="flex:1;min-width:0">
+        <h3 id="cv-title" style="margin:0">Categoria</h3>
+        <div id="cv-sub" style="font-size:13px;color:var(--muted)"></div>
+      </div>
+      <button class="icon-btn" onclick="closeModal('categoryModal')" aria-label="Tancar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="cv-stats" id="cv-stats"></div>
+    <section class="panel" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+        <h4 class="panel-title" style="margin:0">Últims 12 mesos</h4>
+        <span id="cv-legend" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div class="cv-chart" id="cv-chart" role="img"></div>
+      <div class="cv-months" id="cv-months"></div>
+      <p id="cv-note" style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45"></p>
+    </section>
+    <section class="panel" id="cv-top-wrap" style="margin-bottom:14px">
+      <h4 class="panel-title">On gastes més</h4>
+      <div class="cat-bars" id="cv-top"></div>
+    </section>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" id="cv-budget-btn" style="flex:1" onclick="cvChangeBudget()">Canviar pressupost</button>
+      <button class="btn ghost" style="flex:1" onclick="cvShowAll()">Veure tots els moviments</button>
     </div>
   </div>
 </div>
@@ -850,7 +1049,7 @@
 
     <div class="form-row">
       <div class="form-label">Text de l'extracte</div>
-      <textarea id="importText" style="min-height:150px;font-family:'DM Mono',monospace;font-size:12px" placeholder="Enganxa aquí el text copiat del banc..."></textarea>
+      <textarea id="importText" style="min-height:150px;font-family:var(--font-num);font-size:12px" placeholder="Enganxa aquí el text copiat del banc..."></textarea>
     </div>
     <div class="form-row">
       <div class="form-label">Mes de referència</div>
@@ -884,7 +1083,7 @@
     <div class="form-row">
       <div class="form-label">Exemple del teu extracte</div>
       <p style="font-size:11px;color:var(--muted);margin-bottom:8px">Enganxa 1-2 transaccions d'exemple. Després clica cada línia per indicar si és el <span style="color:var(--accent);font-weight:600">Nom</span>, la <span style="color:var(--income);font-weight:600">Data</span>, l'<span style="color:var(--danger);font-weight:600">Import</span> o si s'ha d'<span style="color:var(--muted);font-weight:600">Ignorar</span>.</p>
-      <textarea id="fmt-sample" style="min-height:100px;font-family:'DM Mono',monospace;font-size:12px"
+      <textarea id="fmt-sample" style="min-height:100px;font-family:var(--font-num);font-size:12px"
         placeholder="Enganxa un exemple aquí..." oninput="parseFmtSample()"></textarea>
     </div>
     <!-- Line assignment UI -->
@@ -917,6 +1116,12 @@
     <p style="color:var(--muted);font-size:12px;margin-bottom:16px">Assigna la categoria correcta a cada despesa. Les categories marcades amb ★ s'han recordat d'importacions anteriors. Un ingrés posat en una categoria de despesa es guarda com a devolució (↩) i resta d'aquella categoria.</p>
     <div id="reviewMonthsInfo" style="font-size:12px;font-weight:600;color:var(--accent);margin:-8px 0 12px"></div>
     <div id="reviewList" style="display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow-y:auto;padding-right:4px"></div>
+    <div class="rv-bulk" id="rvBulk" style="display:none">
+      <b id="rvBulkCount"></b><span>→</span>
+      <select id="rvBulkCat" aria-label="Categoria per als seleccionats" style="flex:1;min-width:150px"></select>
+      <button type="button" class="btn sm" onclick="applyBulkCategory()">Aplicar</button>
+      <button type="button" class="btn ghost sm" onclick="skipSelectedRows()">No importar</button>
+    </div>
     <div id="importResult" style="display:none;margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:13px"></div>
     <!-- DUP DETAIL panel (inline, hidden until clicked) -->
     <div id="dupDetail" style="display:none;margin-top:16px;padding:16px;border-radius:10px;background:var(--surface2);border:1px solid var(--border)">
@@ -1135,7 +1340,11 @@ function expenseRow(rec) {
 }
 
 // Re-render the month view + whichever tab is visible
-const TABS = ['mes','cercar','anual','grafics','categories','merchants','analisi','historic'];
+// Views. "anual" shows the year summary AND the charts (one "L'any" screen inside Resum).
+const TABS = ['mes','cercar','anual','grafics','analisi','historic','categories','merchants','more'];
+const RESUM_VIEWS = ['anual','analisi','historic'];
+const NAV_GROUP = { mes:'mes', cercar:'cercar', anual:'resum', grafics:'resum', analisi:'resum', historic:'resum', categories:'categories', merchants:'merchants', more:'more' };
+let _resumView = 'anual';
 function activeTab() {
   return TABS.find(t => document.getElementById('tab-' + t)?.classList.contains('visible')) || 'mes';
 }
@@ -1145,14 +1354,15 @@ function refreshViews() {
   renderCards();
   renderTable();
   renderMonthBar();
+  renderFixedAlerts();
   const tab = activeTab();
-  if (tab === 'anual') renderAnnual();
-  else if (tab === 'grafics') renderCharts();
+  if (tab === 'anual') { renderAnnual(); renderCharts(); }
   else if (tab === 'categories') renderCategories();
   else if (tab === 'merchants') renderMerchants();
   else if (tab === 'analisi') { initAnalysisSelectors(true); renderAnalysis(); }
   else if (tab === 'historic') renderHistoric();
   else if (tab === 'cercar') { initSearchFilters(); renderSearch(); }
+  if (document.getElementById('categoryModal')?.classList.contains('open') && _cvCat) openCategoryView(_cvCat);
 }
 
 // ============================================================
@@ -1219,7 +1429,6 @@ async function doLogin() {
 }
 
 async function doLogout() {
-  document.getElementById('dataMenu').style.display = 'none';
   // Don't leave this user's data (offline copy, settings, formats) on the device
   clearLocalUserData();
   _authHandled = false;
@@ -1446,7 +1655,7 @@ function lsGet(key) { try { const v = localStorage.getItem(key); return v ? JSON
 function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch(e) { return false; } }
 
 // Supabase user settings (synced across devices)
-const SB_SETTINGS_KEYS = ['hist_edits','hist_brut','hist_previews','salary_calc','cat_order','hist_seed','budgets'];
+const SB_SETTINGS_KEYS = ['hist_edits','hist_brut','hist_previews','salary_calc','cat_order','hist_seed','budgets','import_rules'];
 let _settingsCache = {};
 
 async function loadUserSettings() {
@@ -1495,7 +1704,6 @@ function renderUserSelector() {
 async function switchUser() {}
 
 function openUserModal() {
-  document.getElementById('dataMenu').style.display = 'none';
   const email = currentUser?.email || '';
   const name  = currentUser?.user_metadata?.full_name || lsGet('user_display_name') || email.split('@')[0];
   document.getElementById('user-email-display').textContent = email;
@@ -1522,16 +1730,6 @@ function updateUserNameBtn() {
 
 async function deleteUser() {}
 
-
-// ── Data menu ────────────────────────────────────────────────────────────────
-function toggleDataMenu() {
-  const m = document.getElementById('dataMenu');
-  m.style.display = m.style.display === 'none' ? 'block' : 'none';
-}
-document.addEventListener('click', e => {
-  if (!e.target.closest('#dataMenuBtn') && !e.target.closest('#dataMenu'))
-    document.getElementById('dataMenu').style.display = 'none';
-});
 
 // ── Export backup ─────────────────────────────────────────────────────────────
 function buildBackup() {
@@ -1563,7 +1761,6 @@ function downloadJson(obj, filename) {
 }
 
 function exportBackup(silent) {
-  document.getElementById('dataMenu').style.display = 'none';
   const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
   downloadJson(buildBackup(), 'despeses-backup-' + stamp + '.json');
   lsSet('last_backup_date', new Date().toISOString());
@@ -1581,7 +1778,6 @@ function validBackupExpense(e) {
 }
 
 async function importBackup(event) {
-  document.getElementById('dataMenu').style.display = 'none';
   const file = event.target.files[0];
   if (!file) return;
   if (!canWrite()) { event.target.value = ''; return; }
@@ -1630,7 +1826,7 @@ function showBackupMergeModal(backup) {
   if (onlyInBackup.length)  summaryHtml += `<div style="grid-column:1/-1"><span style="color:var(--income);font-weight:600">+ Anys nous al backup:</span> ${onlyInBackup.join(', ')} — s'afegiran</div>`;
   if (inBoth.length)        summaryHtml += `<div style="grid-column:1/-1"><span style="color:var(--muted)">Anys en comú:</span> ${inBoth.join(', ')}</div>`;
   if (invalid)              summaryHtml += `<div style="grid-column:1/-1;color:var(--danger)">${invalid} entrades amb format incorrecte s'ignoraran</div>`;
-  const SETTING_LABELS = { hist_seed:'nòmines antigues', hist_edits:'edicions de l\'historial', hist_brut:'brut anual', hist_previews:'previsions', salary_calc:'calculadora de sou', budgets:'pressupostos' };
+  const SETTING_LABELS = { hist_seed:'nòmines antigues', hist_edits:'edicions de l\'historial', hist_brut:'brut anual', hist_previews:'previsions', salary_calc:'calculadora de sou', budgets:'pressupostos', import_rules:'regles d\'importació' };
   const newSettings = Object.keys(backup.settings || {}).filter(k => SETTING_LABELS[k]).map(k => SETTING_LABELS[k]);
   if (newSettings.length)   summaryHtml += `<div style="grid-column:1/-1"><span style="color:var(--income);font-weight:600">+ Configuració:</span> ${esc(newSettings.join(', '))} (es combina; els teus valors actuals tenen prioritat)</div>`;
   const refunds = backupExp.filter(e => e.refund).length;
@@ -1648,10 +1844,10 @@ function showBackupMergeModal(backup) {
       return `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:12px">
         <input type="checkbox" data-dupidx="${i}" checked style="accent-color:var(--danger);width:14px;height:14px">
         <div style="flex:1">
-          <span style="font-family:'DM Mono',monospace;font-weight:600">${esc(cat.name)}</span>
+          <span style="font-family:var(--font-num);font-weight:600">${esc(cat.name)}</span>
           <span style="color:var(--muted);margin-left:8px">${dateStr}${MONTHS[parseInt(e.month)] || ''} ${parseInt(e.year)}</span>
         </div>
-        <span style="font-family:'DM Mono',monospace;color:var(--danger)">${fmtE(Math.abs(e.amount))}</span>
+        <span style="font-family:var(--font-num);color:var(--danger)">${fmtE(Math.abs(e.amount))}</span>
       </label>`;
     }).join('');
     dupHtml = `<div>${dupHtml}</div>`;
@@ -1726,7 +1922,7 @@ async function confirmBackupMerge() {
   }
 
   // Settings: merge objects, current values win
-  const SETTING_NAMES = { hist_seed:'nòmines antigues', hist_edits:"edicions de l'historial", hist_brut:'brut anual', hist_previews:'previsions', salary_calc:'calculadora de sou', budgets:'pressupostos' };
+  const SETTING_NAMES = { hist_seed:'nòmines antigues', hist_edits:"edicions de l'historial", hist_brut:'brut anual', hist_previews:'previsions', salary_calc:'calculadora de sou', budgets:'pressupostos', import_rules:"regles d'importació" };
   const restoredSettings = [];
   for (const [k, v] of Object.entries(backup.settings || {})) {
     if (!SB_SETTINGS_KEYS.includes(k) || k === 'cat_order') continue;
@@ -1755,7 +1951,6 @@ async function confirmBackupMerge() {
 
 // ── Reset modal ───────────────────────────────────────────────────────────────
 function openResetModal() {
-  document.getElementById('dataMenu').style.display = 'none';
   if (!canWrite()) return;
   document.getElementById('resetScopeMonthLabel').textContent =
     MONTHS[state.month] + ' ' + state.year;
@@ -1846,9 +2041,68 @@ function calcMonth(year, month) {
 // ============================================================
 // RENDER
 // ============================================================
+// ── Category look: color + icon ─────────────────────────────────────────────
+const ICONS = {
+  wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+  bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2-1-3 0-5z"/>',
+  building: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/>',
+  ball: '<circle cx="12" cy="12" r="8"/><path d="M12 4v4l-4 3M12 8l4 3M8 11l1.5 5h5L16 11"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  car: '<path d="M5 16v-5l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/>',
+  tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 3l3 3 3-3"/>',
+  gamepad: '<rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M15 12h.01M17 14h.01"/>',
+  piggy: '<path d="M5 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2H9v2H6l-1-3-2-1v-2z"/><path d="M15 9h.01"/>',
+  shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  waves: '<path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  dumbbell: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  cart: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  utensils: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  box: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+  fuel: '<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  repeat: '<path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/>',
+  tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1"/>'
+};
+const CAT_LOOK = {
+  nomina: ['wallet', '#1E7A45'], hipoteca: ['home', '#3B5BDB'], llum: ['bolt', '#B7791F'], aigua: ['drop', '#0E7490'],
+  gas: ['flame', '#C05621'], comunitat: ['building', '#64748B'], telefon: ['phone', '#7048E8'], cup: ['users', '#BE185D'],
+  barca: ['ball', '#9F1239'], collegi: ['book', '#0E7490'], parking: ['car', '#475569'], netflix: ['tv', '#BE185D'],
+  gamepass: ['gamepad', '#4D7C0F'], fons: ['piggy', '#1E6B52'], asseg_llar: ['shield', '#3B5BDB'], ibi: ['receipt', '#64748B'],
+  asseg_moto: ['shield', '#7048E8'], piscina: ['waves', '#0E7490'], 'gimnàs': ['dumbbell', '#4D7C0F'], menjar: ['cart', '#2F855A'],
+  bar: ['utensils', '#C05621'], vacances: ['sun', '#B7791F'], altres: ['box', '#64748B'], benzina: ['fuel', '#7048E8'], neteja: ['sparkle', '#0E7490']
+};
+const LOOK_PALETTE = ['#2F855A', '#3B5BDB', '#C05621', '#7048E8', '#0E7490', '#B7791F', '#BE185D', '#4D7C0F', '#64748B', '#9F1239'];
+const NAME_ICONS = [[/super|menjar|alimen|compra/, 'cart'], [/bar|restaur|cafe/, 'utensils'], [/cotxe|benzin|gasolin|moto/, 'fuel'], [/esport|gim/, 'dumbbell'],
+  [/vacanc|viatge/, 'sun'], [/llum|el[eè]ctric/, 'bolt'], [/aigua/, 'drop'], [/casa|lloguer|hipoteca/, 'home'], [/m[oò]bil|tel[eè]f|internet/, 'phone'],
+  [/salut|farm|metge|asseg/, 'shield'], [/oci|cine|s[eè]rie/, 'tv'], [/escola|col|llibre/, 'book'], [/estalvi|fons|inversi/, 'piggy']];
+function catStyle(id) {
+  if (CAT_LOOK[id]) return { icon: CAT_LOOK[id][0], color: CAT_LOOK[id][1] };
+  const c = getCat(id);
+  let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const byName = NAME_ICONS.find(([re]) => re.test(String(c.name).toLowerCase()));
+  const icon = byName ? byName[1] : c.type === 'ingressos' ? 'wallet' : c.type === 'fixa' ? 'repeat' : 'tag';
+  return { icon, color: c.type === 'ingressos' ? '#1E7A45' : LOOK_PALETTE[h % LOOK_PALETTE.length] };
+}
+function catIconHtml(id, cls) {
+  const s = catStyle(id);
+  return `<span class="cat-icon ${cls || ''}" style="background:${s.color}24;color:${s.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.icon]}</svg></span>`;
+}
+
+const WEEKDAYS = ['Diumenge','Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte'];
+function isCurrentMonth(y, m) { const d = new Date(); return d.getFullYear() === y && d.getMonth() === m; }
+
 function renderMonthTabs() {
-  const el = document.getElementById('monthTabs');
-  el.innerHTML = MONTHS.map((m, i) => `<div class="month-tab ${i===state.month?'active':''}" onclick="selectMonth(${i})">${m.substring(0,3)}</div>`).join('');
+  const t = document.getElementById('mesTitle');
+  if (t) t.textContent = `${MONTHS[state.month]} ${state.year}`;
+  const bt = document.getElementById('monthBarTitle');
+  if (bt) bt.textContent = `— ${MONTHS[state.month]} ${state.year}`;
 }
 
 function getBudgets() { return sbSettingGet('budgets') || {}; }
@@ -1867,15 +2121,13 @@ function renderMonthBar() {
   const yr = state.year, mo = state.month;
   const wrap = document.getElementById('monthBarWrap');
   const chart = document.getElementById('monthBarChart');
-  const title = document.getElementById('monthBarTitle');
   if (!wrap || !chart) return;
-  title.textContent = MONTHS[mo] + ' ' + yr;
   const budgets = getBudgets();
   const data = getMonthData(yr, mo).filter(e => getCat(e.cat).type !== 'ingressos' && !e.pending);
   // Aggregate by category (refunds subtract)
   const catTotals = {};
   data.forEach(e => { catTotals[e.cat] = (catTotals[e.cat]||0) + val(e); });
-  // Sort by categories order (user-defined); categories with a budget are always shown
+  // Categories order (user-defined); categories with a budget are always shown
   const sorted = categories
     .filter(c => c.type !== 'ingressos' && (catTotals[c.id] > 0 || budgets[c.id] > 0))
     .map(c => [c.id, Math.max(0, catTotals[c.id] || 0)]);
@@ -1887,18 +2139,15 @@ function renderMonthBar() {
   if (!sorted.length) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
   const maxVal = Math.max(...sorted.map(([cid, v]) => Math.max(v, budgets[cid] || 0)), 1);
-  const COLORS = ['var(--accent)','var(--accent2)','var(--orange)','#f56060','#c060f5','#60f5a0','#f5e060','#60a0f5'];
-  chart.innerHTML = sorted.map(([cid, v], i) => {
+  chart.innerHTML = sorted.map(([cid, v]) => {
     const b = budgets[cid];
     const over = b && v > b;
-    const color = over ? 'var(--danger)' : COLORS[i % COLORS.length];
-    const mark = b ? `<div class="budget-mark" style="left:${(b/maxVal*100).toFixed(1)}%" title="Pressupost ${fmtE(b)}"></div>` : '';
-    return `
-    <div class="bar-row">
-      <div class="bar-label" title="${esc(getCat(cid).name)}">${esc(getCat(cid).name)}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxVal*100).toFixed(1)}%;background:${color}"></div>${mark}</div>
-      <div class="bar-value" style="${over?'color:var(--danger);font-weight:600':''}">${fmtE(v)}${b ? `<span style="color:var(--muted);font-weight:400"> / ${fmt(b)}</span>` : ''}</div>
-    </div>`;
+    const color = over ? 'var(--danger)' : catStyle(cid).color;
+    const mark = b ? `<span class="cat-bar-mark" style="left:${(b/maxVal*100).toFixed(1)}%" title="Pressupost ${fmtE(b)}"></span>` : '';
+    return `<button type="button" class="cat-bar" onclick="openCategoryView('${jsq(cid)}')">
+      <span class="cat-bar-top"><span class="cat-bar-name">${esc(getCat(cid).name)}</span><span class="${over ? 'over' : ''}"><b>${fmtE(v)}</b>${b ? `<span class="muted"> / ${fmt(b)}</span>` : ''}</span></span>
+      <span class="cat-bar-track" style="display:block"><span class="cat-bar-fill" style="display:block;width:${(v/maxVal*100).toFixed(1)}%;background:${color}"></span>${mark}</span>
+    </button>`;
   }).join('');
 }
 
@@ -1914,101 +2163,162 @@ function renderBudgetAlerts(sorted, budgets) {
   if (!alerts.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.style.display = '';
   el.innerHTML = alerts.map(a => `
-    <div class="budget-alert ${a.pct >= 100 ? 'over' : 'near'}">
-      <span>${a.pct >= 100 ? '⚠' : '◔'}</span>
-      <span style="flex:1"><b>${esc(getCat(a.cid).name)}</b>: ${fmtE(a.v)} de ${fmtE(a.b)}</span>
-      <span style="font-family:'DM Mono',monospace;font-weight:600;color:${a.pct >= 100 ? 'var(--danger)' : 'var(--warn-text)'}">${Math.round(a.pct)}%</span>
+    <div class="alert ${a.pct >= 100 ? 'over' : 'near'}">
+      <svg viewBox="0 0 24 24" aria-hidden="true">${a.pct >= 100 ? '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>' : '<circle cx="12" cy="12" r="8"/><path d="M12 8v4M12 15.5v.5"/>'}</svg>
+      <span class="grow"><b>${esc(getCat(a.cid).name)}</b>: ${fmtE(a.v)} de ${fmtE(a.b)} de pressupost</span>
+      <span class="pct">${Math.round(a.pct)}%</span>
     </div>`).join('');
+}
+
+// Average monthly expenses over the previous 12 months that have data (null if fewer than 3)
+function avgMonthlyExpense(y, m) {
+  const vals = [];
+  for (let k = 1; k <= 12; k++) {
+    const d = new Date(y, m - k, 1);
+    const v = calcMonth(d.getFullYear(), d.getMonth()).totalExp;
+    if (v > 0) vals.push(v);
+  }
+  return vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+
+// Fixed expenses that usually appear (2 of the last 3 months) but are missing this month
+function missingFixed(y, m) {
+  const present = new Set(getMonthData(y, m).map(e => e.cat));
+  const out = [];
+  categories.filter(c => c.type === 'fixa' && !present.has(c.id)).forEach(c => {
+    const sums = [], days = [];
+    for (let k = 1; k <= 3; k++) {
+      const d = new Date(y, m - k, 1);
+      const items = getMonthData(d.getFullYear(), d.getMonth()).filter(e => e.cat === c.id && !e.pending);
+      const s = items.reduce((a, e) => a + val(e), 0);
+      if (s > 0) { sums.push(s); items.forEach(e => { if (e.day) days.push(e.day); }); }
+    }
+    if (sums.length >= 2) {
+      days.sort((a, b) => a - b);
+      out.push({ cat: c.id, avg: sums.reduce((a, b) => a + b, 0) / sums.length, usualDay: days.length ? days[Math.floor(days.length / 2)] : null });
+    }
+  });
+  return out;
+}
+
+// End-of-month forecast for the current month (null for other months or too early)
+function monthForecast(y, m) {
+  if (!isCurrentMonth(y, m)) return null;
+  const day = new Date().getDate();
+  if (day < 5) return null;
+  const dim = new Date(y, m + 1, 0).getDate();
+  const c = calcMonth(y, m);
+  const missing = missingFixed(y, m).reduce((a, x) => a + x.avg, 0);
+  return c.fixed + c.variable / day * dim + missing;
 }
 
 function renderCards() {
   refreshYearSelector();
-  const { nomina, totalExp, fixed, variable, estalvi } = calcMonth(state.year, state.month);
-  document.getElementById('c-nomina').textContent = fmtE(nomina);
+  const { nomina, totalExp, estalvi } = calcMonth(state.year, state.month);
+  const est = document.getElementById('c-estalvi');
+  est.textContent = fmtE(estalvi);
+  est.classList.toggle('neg', estalvi < 0);
+  document.getElementById('c-nomina').textContent = (nomina ? '+' : '') + fmtE(nomina);
   document.getElementById('c-despeses').textContent = fmtE(totalExp);
-  document.getElementById('c-estalvi').textContent = fmtE(estalvi);
-  document.getElementById('c-fixes').textContent = fmtE(fixed);
-  document.getElementById('c-variable').textContent = `Variable: ${fmtE(variable)}`;
-  const annualNomina = MONTHS.reduce((s,_,i) => s + calcMonth(state.year,i).nomina, 0);
-  document.getElementById('c-nomina-anual').textContent = `Anual: ${fmtE(annualNomina)}`;
-  document.getElementById('c-estalvi').style.color = estalvi >= 0 ? 'var(--accent)' : 'var(--danger)';
+  const pct = document.getElementById('c-estalvi-pct');
+  pct.textContent = nomina > 0 ? `${Math.round(estalvi / nomina * 100)}% dels ingressos` : '';
+  pct.style.display = nomina > 0 ? '' : 'none';
 
-}
-
-function sortTable(col) {
-  if (state.sortCol === col) {
-    state.sortDir *= -1;
-  } else {
-    state.sortCol = col;
-    state.sortDir = 1;
+  const ICON_TREND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg>';
+  const ICON_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+  const avg = avgMonthlyExpense(state.year, state.month);
+  const forecast = monthForecast(state.year, state.month);
+  const vsAvg = v => {
+    if (!avg) return '';
+    const p = Math.round((v - avg) / avg * 100);
+    if (Math.abs(p) < 3) return 'en la línia de la teva mitjana';
+    return `un <b>${Math.abs(p)}% ${p > 0 ? 'per sobre' : 'per sota'}</b> de la teva mitjana (${fmtE(avg)})`;
+  };
+  const lines = [];
+  if (forecast !== null) {
+    lines.push(`<div>${ICON_CLOCK}<span>Previsió de despeses a final de mes: <b>${fmtE(forecast)}</b></span></div>`);
+    if (avg) lines.push(`<div>${ICON_TREND}<span>La previsió està ${vsAvg(forecast)}</span></div>`);
+  } else if (totalExp > 0 && avg && !isCurrentMonth(state.year, state.month)) {
+    lines.push(`<div>${ICON_TREND}<span>Despeses ${vsAvg(totalExp)}</span></div>`);
   }
-  renderTable();
+  document.getElementById('c-insights').innerHTML = lines.join('');
 }
 
-function applySortIndicators() {
-  ['day','cat','amount','type','notes'].forEach(col => {
-    const el = document.getElementById('sort-' + col);
-    if (!el) return;
-    if (state.sortCol === col) {
-      el.textContent = state.sortDir === 1 ? ' ↑' : ' ↓';
-    } else {
-      el.textContent = '';
-    }
-  });
+// "Encara no hi ha Llum aquest mes" — only for the current month, once the usual day has passed
+function renderFixedAlerts() {
+  const el = document.getElementById('fixedAlerts');
+  if (!el) return;
+  if (!isCurrentMonth(state.year, state.month)) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const today = new Date().getDate();
+  const list = missingFixed(state.year, state.month).filter(x => x.usualDay ? today >= x.usualDay + 3 : today >= 25);
+  if (!list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = '';
+  el.innerHTML = list.map(x => `
+    <div class="alert">
+      ${catIconHtml(x.cat, 'sm')}
+      <span class="grow">Encara no hi ha <b>${esc(getCat(x.cat).name)}</b> aquest mes (sol ser ~${fmtE(x.avg)})</span>
+      <button class="btn sm ghost" onclick="openAddModal({cat:'${jsq(x.cat)}', amount:${Math.round(x.avg * 100) / 100}})">Afegir</button>
+    </div>`).join('');
 }
 
+// Month list grouped by day; tap a row to edit it
 function renderTable() {
+  const list = document.getElementById('expenseList');
+  if (!list) return;
   const data = getMonthData(state.year, state.month);
-  const tbody = document.getElementById('expenseTable');
-  document.getElementById('mesTitle').textContent = `${MONTHS[state.month]} ${state.year}`;
-
-  applySortIndicators();
-
-  const income    = data.filter(e => getCat(e.cat).type === 'ingressos');
-  let nonIncome   = data.filter(e => getCat(e.cat).type !== 'ingressos');
-
-  // Apply sort
-  if (state.sortCol) {
-    const sortFn = (a, b) => {
-      let va, vb;
-      if (state.sortCol === 'day')    { va = a.day||0; vb = b.day||0; }
-      if (state.sortCol === 'cat')    { va = getCat(a.cat).name; vb = getCat(b.cat).name; }
-      if (state.sortCol === 'amount') { va = Math.abs(a.amount); vb = Math.abs(b.amount); }
-      if (state.sortCol === 'type')   { va = getCat(a.cat).type; vb = getCat(b.cat).type; }
-      if (state.sortCol === 'notes')  { va = a.notes||''; vb = b.notes||''; }
-      if (typeof va === 'string') return va.localeCompare(vb) * state.sortDir;
-      return (va - vb) * state.sortDir;
-    };
-    nonIncome = [...nonIncome].sort(sortFn);
-  }
-
   if (!data.length) {
-    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Cap entrada per aquest mes</div></td></tr>`;
+    list.innerHTML = `<div class="panel empty-state">Cap moviment aquest mes.<br><button class="btn" style="margin-top:14px" onclick="openAddModal()">+ Afegir-ne un</button></div>`;
     return;
   }
+  const groups = new Map();
+  data.forEach(e => { const k = e.day || 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
+  const days = [...groups.keys()].sort((a, b) => (b || -1) - (a || -1));
+  const TYPE_LABEL = { fixa: 'Fixa', variable: 'Variable', ingressos: 'Ingrés' };
+  list.innerHTML = days.map(d => {
+    const items = groups.get(d).sort((a, b) =>
+      (getCat(b.cat).type === 'ingressos') - (getCat(a.cat).type === 'ingressos') || Math.abs(b.amount) - Math.abs(a.amount));
+    const title = d ? `${WEEKDAYS[new Date(state.year, state.month, d).getDay()]} ${d}` : 'Sense dia';
+    return `<h3 class="day-title">${title}</h3><div class="day-card">` + items.map(e => {
+      const cat = getCat(e.cat);
+      const sameAsCat = !e.notes || e.notes.trim().toLowerCase() === String(cat.name).toLowerCase();
+      const main = sameAsCat ? cat.name : e.notes;
+      const sub = [sameAsCat ? (TYPE_LABEL[cat.type] || cat.type) : cat.name, e.refund ? 'devolució' : '', e.pending ? 'no compta' : ''].filter(Boolean).join(' · ');
+      return `<button type="button" class="tx ${e.pending ? 'is-pending' : ''}" data-id="${Number(e.id)}" onclick="editExpense(${Number(e.id)})">
+        ${catIconHtml(e.cat)}
+        <span class="tx-main"><span class="tx-title">${esc(main)}</span><span class="tx-sub">${esc(sub)}</span></span>
+        <span class="tx-amt">${amountHtml(e)}</span>
+      </button>`;
+    }).join('') + `</div>`;
+  }).join('');
+}
 
-  const renderRow = e => {
-    const cat = getCat(e.cat);
-    const isIncome = cat.type === 'ingressos';
-    const typeLabel = isIncome
-      ? `<span style="color:var(--income);font-size:11px;font-weight:600">ingrés</span>`
-      : cat.type === 'fixa'
-        ? `<span class="fixed-tag">fixa</span>`
-        : `<span style="color:var(--muted);font-size:11px">var.</span>`;
-    return `<tr class="${e.pending?'is-pending':''}">
-      <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">${e.day||'—'}</td>
-      <td><span class="cat-badge cat-badge-link" onclick="openDetail('${jsq(e.cat)}',${state.month},${state.year})" title="Veure detall">${esc(cat.name)}</span>${e.pending?'<span class="pending-badge">no compta</span>':''}</td>
-      <td class="amount-cell">${amountHtml(e)}</td>
-      <td>${typeLabel}</td>
-      <td class="notes-cell" title="${esc(e.notes)}">${esc(e.notes)||'—'}</td>
-      <td><div class="action-cell">
-        <button class="btn ghost sm" onclick="editExpense(this.dataset.id)" data-id="${e.id}">Edita</button>
-        <button class="btn danger sm" onclick="deleteExpenseFromTable(this.dataset.id)" data-id="${e.id}">Del</button>
-      </div></td>
-    </tr>`;
-  };
+// ── Undo (snackbar) ──────────────────────────────────────────────────────────
+let _snackTimer = null;
+function showSnackbar(text, actionLabel, action) {
+  const el = document.getElementById('snackbar');
+  document.getElementById('snackbarText').textContent = text;
+  const btn = document.getElementById('snackbarAction');
+  btn.textContent = actionLabel;
+  btn.onclick = async () => { hideSnackbar(); await action(); };
+  el.classList.add('show');
+  clearTimeout(_snackTimer);
+  _snackTimer = setTimeout(hideSnackbar, 8000);
+}
+function hideSnackbar() { document.getElementById('snackbar').classList.remove('show'); clearTimeout(_snackTimer); }
 
-  tbody.innerHTML = [...income, ...nonIncome].map(renderRow).join('');
+// Delete right away and offer "Desfer" (re-creates the same entry)
+async function deleteWithUndo(id) {
+  const rec = findExpense(id);
+  if (!rec) return false;
+  const copy = { ...rec };
+  if (!(await removeExpense(id))) return false;
+  refreshViews();
+  showSnackbar('Despesa eliminada', 'Desfer', async () => {
+    const nid = await addExpense(copy);
+    if (nid) { refreshViews(); showToast('Despesa recuperada'); }
+    else showToast(_lastWriteWasDup ? 'Ja existeix un apunt idèntic' : "No s'ha pogut recuperar", 'error');
+  });
+  return true;
 }
 
 function renderAnnual() {
@@ -2037,7 +2347,6 @@ function renderAnnual() {
   }
   const sortedCats = Object.entries(catTotals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const maxCat = sortedCats[0]?.[1] || 1;
-  const BAR_COLORS = ['var(--accent)','var(--accent2)','var(--orange)','#f56060','#c060f5','#60f5a0','#f5e060','#60a0f5'];
 
   // ── KPI cards ────────────────────────────────────────────────────────────
   const kpiHtml = `<div class="annual-kpis">
@@ -2066,12 +2375,14 @@ function renderAnnual() {
   // ── Category bars ────────────────────────────────────────────────────────
   const barsHtml = `<div class="annual-cat-bars">
     <div class="annual-cat-bars-title">Despesa per categoria</div>
-    ${sortedCats.map(([cid, v], i) => `
-      <div class="bar-row">
-        <div class="bar-label" title="${esc(getCat(cid).name)}">${esc(getCat(cid).name)}</div>
-        <div class="bar-track"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(1)}%;background:${BAR_COLORS[i%BAR_COLORS.length]}"></div></div>
-        <div class="bar-value">${fmtE(v)}</div>
-      </div>`).join('')}
+    <div class="cat-bars">${sortedCats.map(([cid, v]) => `
+      <button type="button" class="cat-bar" onclick="openCategoryView('${jsq(cid)}')" style="display:flex;align-items:center;gap:12px">
+        ${catIconHtml(cid, 'sm')}
+        <span style="flex:1;min-width:0;display:block">
+          <span class="cat-bar-top"><span class="cat-bar-name">${esc(getCat(cid).name)}</span><b>${fmtE(v)}</b></span>
+          <span class="cat-bar-track" style="display:block;height:6px"><span class="cat-bar-fill" style="display:block;height:6px;width:${(v/maxCat*100).toFixed(1)}%;background:${catStyle(cid).color}"></span></span>
+        </span>
+      </button>`).join('')}</div>
   </div>`;
 
   document.getElementById('annualSummary').innerHTML = kpiHtml;
@@ -2210,7 +2521,7 @@ function drawLineChart(id, series) {
     const y = scaleY(v);
     html += `<line x1="${PAD_L}" y1="${y}" x2="${W-PAD_R}" y2="${y}" style="stroke:var(--border)" stroke-width="1"/>`;
     const label = Math.abs(v) >= 1000 ? (v/1000).toFixed(1)+'k' : Math.round(v).toString();
-    html += `<text x="${PAD_L-6}" y="${y+4}" style="fill:var(--muted)" font-size="9" text-anchor="end" font-family="DM Mono,monospace">${label}</text>`;
+    html += `<text x="${PAD_L-6}" y="${y+4}" style="fill:var(--muted)" font-size="9" text-anchor="end" font-family="Inter, system-ui, sans-serif">${label}</text>`;
   }
 
   // Zero line if negative values present
@@ -2221,7 +2532,7 @@ function drawLineChart(id, series) {
 
   // X labels
   MONTHS.forEach((m,i)=>{
-    html += `<text x="${scaleX(i)}" y="${H-6}" style="fill:var(--muted)" font-size="9" text-anchor="middle" font-family="DM Mono,monospace">${m.substring(0,3)}</text>`;
+    html += `<text x="${scaleX(i)}" y="${H-6}" style="fill:var(--muted)" font-size="9" text-anchor="middle" font-family="Inter, system-ui, sans-serif">${m.substring(0,3)}</text>`;
   });
 
   // Legend top-right if multiple series
@@ -2230,7 +2541,7 @@ function drawLineChart(id, series) {
       const lx = W - PAD_R - 90;
       const ly = PAD_T + i * 16;
       html += `<line x1="${lx}" y1="${ly+5}" x2="${lx+16}" y2="${ly+5}" stroke="${s.color}" stroke-width="2.5"/>`;
-      html += `<text x="${lx+20}" y="${ly+9}" style="fill:var(--muted)" font-size="9" font-family="DM Sans,sans-serif">${s.label||''}</text>`;
+      html += `<text x="${lx+20}" y="${ly+9}" style="fill:var(--muted)" font-size="9" font-family="Inter, system-ui, sans-serif">${s.label||''}</text>`;
     });
   }
 
@@ -2281,12 +2592,12 @@ function renderMultiYearChart() {
     const v = (maxV / steps) * i;
     const y = scaleY(v);
     html += `<line x1="${PAD_L}" y1="${y}" x2="${W - PAD_R}" y2="${y}" style="stroke:var(--border)" stroke-width="1"/>`;
-    html += `<text x="${PAD_L - 6}" y="${y + 4}" style="fill:var(--muted)" font-size="10" text-anchor="end" font-family="DM Mono,monospace">${Math.round(v)}</text>`;
+    html += `<text x="${PAD_L - 6}" y="${y + 4}" style="fill:var(--muted)" font-size="10" text-anchor="end" font-family="Inter, system-ui, sans-serif">${Math.round(v)}</text>`;
   }
 
   // X labels
   MONTHS.forEach((m, i) => {
-    html += `<text x="${scaleX(i)}" y="${H - 6}" style="fill:var(--muted)" font-size="10" text-anchor="middle" font-family="DM Mono,monospace">${m.substring(0,3)}</text>`;
+    html += `<text x="${scaleX(i)}" y="${H - 6}" style="fill:var(--muted)" font-size="10" text-anchor="middle" font-family="Inter, system-ui, sans-serif">${m.substring(0,3)}</text>`;
   });
 
   // Lines per year
@@ -2309,7 +2620,7 @@ function renderMultiYearChart() {
   legend.innerHTML = allSeries.map(s => `
     <div style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="void(0)">
       <div style="width:24px;height:3px;background:${s.color};border-radius:2px;opacity:${s.year===state.year?1:0.6}"></div>
-      <span style="font-size:12px;font-family:'DM Mono',monospace;color:${s.year===state.year?'var(--accent)':'var(--muted)'};font-weight:${s.year===state.year?600:400}">${s.year}</span>
+      <span style="font-size:12px;font-family:var(--font-num);color:${s.year===state.year?'var(--accent)':'var(--muted)'};font-weight:${s.year===state.year?600:400}">${s.year}</span>
     </div>`).join('');
 }
 
@@ -2344,8 +2655,8 @@ function renderCompareTable() {
   const nomYear = yr => { let t=0; for(let m=0;m<12;m++) t+=calcMonth(yr,m).nomina; return t; };
   const estYear = yr => nomYear(yr) - sumYear(yr,'all');
 
-  const thStyle = `padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);font-family:'DM Mono',monospace;white-space:nowrap`;
-  const tdStyle = (bold, color) => `padding:7px 12px;border:1px solid var(--border);font-family:'DM Mono',monospace;font-size:12px;text-align:right;${bold?'font-weight:600;':''}${color?'color:'+color+';':''}`;
+  const thStyle = `padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);font-family:var(--font-num);white-space:nowrap`;
+  const tdStyle = (bold, color) => `padding:7px 12px;border:1px solid var(--border);font-family:var(--font-num);font-size:12px;text-align:right;${bold?'font-weight:600;':''}${color?'color:'+color+';':''}`;
   const tdLabel = `padding:7px 12px;border:1px solid var(--border);font-size:12px;white-space:nowrap`;
   const sepStyle = `padding:4px 12px;border:1px solid var(--border);background:var(--surface2);font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);font-weight:600`;
 
@@ -2411,7 +2722,7 @@ function renderCategories() {
         <button class="btn ghost sm" style="padding:2px 6px" onclick="moveCat(${i},-1)" ${i===0?'disabled':''} title="Pujar">↑</button>
         <button class="btn ghost sm" style="padding:2px 6px" onclick="moveCat(${i},1)" ${i===categories.length-1?'disabled':''} title="Baixar">↓</button>
       </td>
-      <td>${esc(c.name)}</td>
+      <td><button type="button" onclick="openCategoryView('${jsq(c.id)}')" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:4px 0">${catIconHtml(c.id, 'sm')}<span>${esc(c.name)}</span></button></td>
       <td><span class="cat-badge" style="color:${typeColor[c.type]||'var(--muted)'}">${esc(typeLabel[c.type]||c.type)}</span></td>
       <td>${c.type === 'ingressos' ? '' : `<input type="number" min="0" step="1" placeholder="—" value="${budgets[c.id] || ''}"
             style="width:100px;text-align:right" onchange="setBudget('${jsq(c.id)}', this.value)" ${offlineMode ? 'disabled' : ''}>`}</td>
@@ -2451,6 +2762,107 @@ async function moveCat(idx, dir) {
 }
 
 // ============================================================
+// CATEGORY EVOLUTION (last 12 months up to the selected month)
+// ============================================================
+let _cvCat = null;
+function openCategoryView(catId) {
+  _cvCat = catId;
+  const cat = getCat(catId);
+  const isIncome = cat.type === 'ingressos';
+  const budget = isIncome ? null : getBudgets()[catId];
+  const TYPE = { fixa: 'Fixa', variable: 'Variable', ingressos: 'Ingrés' };
+  const months = [];
+  for (let k = 11; k >= 0; k--) {
+    const d = new Date(state.year, state.month - k, 1);
+    const y = d.getFullYear(), m = d.getMonth();
+    const items = getMonthData(y, m).filter(e => e.cat === catId && !e.pending);
+    const prevItems = getMonthData(y - 1, m).filter(e => e.cat === catId && !e.pending);
+    months.push({ y, m, v: items.reduce((s, e) => s + val(e), 0), prev: prevItems.reduce((s, e) => s + val(e), 0), items });
+  }
+  const cur = months[11].v;
+  const withData = months.filter(x => x.v > 0);
+  const avg = withData.length ? withData.reduce((s, x) => s + x.v, 0) / withData.length : 0;
+  const total = months.reduce((s, x) => s + x.v, 0);
+  // Compare only the months that have data a year earlier (at least 3)
+  const matched = months.filter(x => x.prev > 0);
+  const prevTotal = matched.reduce((s, x) => s + x.prev, 0);
+  const curMatched = matched.reduce((s, x) => s + x.v, 0);
+  const yoy = matched.length >= 3 && prevTotal > 0 ? Math.round((curMatched - prevTotal) / prevTotal * 100) : null;
+
+  document.getElementById('cv-icon').innerHTML = catIconHtml(catId);
+  document.getElementById('cv-title').textContent = cat.name;
+  document.getElementById('cv-sub').textContent = (TYPE[cat.type] || cat.type) + (budget ? ` · pressupost ${fmtE(budget)}/mes` : '');
+  const good = v => isIncome ? v > 0 : v < 0;
+  document.getElementById('cv-stats').innerHTML = `
+    <div><div class="label">${MONTHS[state.month]}</div><div class="v">${fmtE(cur)}</div></div>
+    <div><div class="label">Mitjana mensual</div><div class="v">${fmtE(avg)}</div></div>
+    <div><div class="label">vs any anterior</div><div class="v" style="color:${yoy === null ? 'var(--muted)' : good(yoy) ? 'var(--income)' : yoy === 0 ? 'var(--text)' : 'var(--danger)'}">${yoy === null ? '—' : (yoy > 0 ? '+' : '') + yoy + '%'}</div></div>`;
+
+  const max = Math.max(...months.map(x => x.v), budget || 0, 1);
+  const H = 160, color = catStyle(catId).color;
+  document.getElementById('cv-chart').innerHTML =
+    (budget ? `<div class="cv-budget" style="bottom:${(budget / max * H).toFixed(0)}px"></div>` : '') +
+    months.map((x, i) => {
+      const over = budget && x.v > budget;
+      const bg = over ? 'var(--danger)' : i === 11 ? color : color + '66';
+      return `<div class="b" style="height:${Math.max(2, x.v / max * H).toFixed(0)}px;background:${bg}" title="${MONTHS[x.m]} ${x.y}: ${fmtE(x.v)}"></div>`;
+    }).join('');
+  document.getElementById('cv-chart').setAttribute('aria-label', months.map(x => `${MONTHS[x.m]} ${fmtE(x.v)}`).join(', '));
+  document.getElementById('cv-months').innerHTML = months.map((x, i) =>
+    `<span style="${i === 11 ? 'font-weight:700;color:var(--text)' : ''}">${MONTHS[x.m][0]}</span>`).join('');
+  document.getElementById('cv-legend').innerHTML = budget ? '<span style="display:inline-block;width:14px;border-top:2px dashed var(--text);vertical-align:middle;margin-right:4px"></span>pressupost' : '';
+
+  const notes = [];
+  if (budget) {
+    const overM = months.filter(x => x.v > budget);
+    notes.push(!overM.length ? 'Cap mes per sobre del pressupost.'
+      : `${overM.length} ${overM.length === 1 ? 'mes' : 'mesos'} per sobre del pressupost` + (overM.length <= 4 ? ` (${overM.map(x => MONTHS[x.m].toLowerCase()).join(', ')}).` : '.'));
+  }
+  if (withData.length) {
+    const top = months.reduce((a, b) => b.v > a.v ? b : a);
+    notes.push(`El mes més alt: ${MONTHS[top.m].toLowerCase()} ${top.y}, ${fmtE(top.v)}.`);
+  } else notes.push('No hi ha moviments en aquest període.');
+  document.getElementById('cv-note').textContent = notes.join(' ');
+
+  // Where the money goes: grouped by note (imports keep the merchant there)
+  const byNote = {};
+  months.forEach(x => x.items.forEach(e => {
+    const k = (e.notes || '').trim().toUpperCase() || '(sense nota)';
+    byNote[k] = (byNote[k] || 0) + val(e);
+  }));
+  const top = Object.entries(byNote).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  document.getElementById('cv-top-wrap').style.display = top.length > 1 ? '' : 'none';
+  document.getElementById('cv-top').innerHTML = top.map(([k, v]) => `
+    <div class="cat-bar" style="cursor:default">
+      <span class="cat-bar-top"><span>${esc(k)}</span><span><b>${fmtE(v)}</b> <span class="muted">${total > 0 ? Math.round(v / total * 100) : 0}%</span></span></span>
+      <span class="cat-bar-track" style="display:block;height:6px"><span class="cat-bar-fill" style="display:block;height:6px;width:${(v / top[0][1] * 100).toFixed(1)}%;background:${color}"></span></span>
+    </div>`).join('');
+  document.getElementById('cv-budget-btn').style.display = isIncome ? 'none' : '';
+  document.getElementById('categoryModal').classList.add('open');
+}
+
+async function cvChangeBudget() {
+  if (!_cvCat || !canWrite()) return;
+  const cur = getBudgets()[_cvCat];
+  const v = prompt(`Pressupost mensual per a ${getCat(_cvCat).name} (en blanc per treure'l):`, cur ? String(cur).replace('.', ',') : '');
+  if (v === null) return;
+  await setBudget(_cvCat, v.trim());
+  refreshViews();
+  openCategoryView(_cvCat);
+}
+
+function cvShowAll() {
+  const cat = _cvCat;
+  closeModal('categoryModal');
+  showTab('cercar');
+  document.getElementById('s-text').value = '';
+  document.getElementById('s-year').value = '';
+  document.getElementById('s-type').value = '';
+  document.getElementById('s-cat').value = cat;
+  renderSearch();
+}
+
+// ============================================================
 // DETAIL MODAL
 // ============================================================
 function openDetail(catId, month, year) {
@@ -2466,7 +2878,7 @@ function openDetail(catId, month, year) {
   document.getElementById('detail-tbody').innerHTML = sorted.length
     ? sorted.map((e) => {
         const dayLabel = e.day
-          ? `<span style="font-family:'DM Mono',monospace;font-weight:600">${String(e.day).padStart(2,'0')}</span><span style="color:var(--muted);font-size:10px"> /${String(parseInt(e.month)+1).padStart(2,'0')}</span>`
+          ? `<span style="font-family:var(--font-num);font-weight:600">${String(e.day).padStart(2,'0')}</span><span style="color:var(--muted);font-size:10px"> /${String(parseInt(e.month)+1).padStart(2,'0')}</span>`
           : `<span style="color:var(--muted);font-size:11px">—</span>`;
         return `<tr class="${e.pending?'is-pending':''}">
           <td style="white-space:nowrap">${dayLabel}</td>
@@ -2483,20 +2895,14 @@ function openDetail(catId, month, year) {
 }
 
 async function deleteExpenseFromTable(id) {
-  if (!confirm('Eliminar aquesta despesa?')) return;
-  if (!(await removeExpense(id))) return;
-  refreshViews();
-  showToast('Despesa eliminada');
+  await deleteWithUndo(id);
 }
 
 async function deleteFromDetail(id, month, year, catId) {
-  if (!confirm('Eliminar aquesta despesa?')) return;
-  if (!(await removeExpense(id))) return;
-  refreshViews();
+  if (!(await deleteWithUndo(id))) return;
   const remaining = getMonthData(year, month).filter(e => e.cat === catId);
   if (remaining.length) openDetail(catId, month, year);
   else closeModal('detailModal');
-  showToast('Despesa eliminada');
 }
 
 // ============================================================
@@ -2682,9 +3088,9 @@ function renderAnalysis() {
     return `<tr>
       <td><b>${esc(r.name)}</b>${isNew?'<span class="an-new-badge">NOU</span>':''}${isGone?'<span class="an-gone-badge">DESAPAREGUT</span>':''}</td>
       <td style="color:var(--muted);font-size:11px">${r.type}</td>
-      <td style="font-family:'DM Mono',monospace;text-align:right;color:var(--muted)">${r.vA?fmtE(r.vA):'—'}</td>
-      <td style="font-family:'DM Mono',monospace;text-align:right;font-weight:600">${r.vB?fmtE(r.vB):'—'}</td>
-      <td style="font-family:'DM Mono',monospace;text-align:right"><span class="${deltaClass}">${d!==0?sign+fmtE(Math.abs(d))+pctStr:'='}</span></td>
+      <td style="font-family:var(--font-num);text-align:right;color:var(--muted)">${r.vA?fmtE(r.vA):'—'}</td>
+      <td style="font-family:var(--font-num);text-align:right;font-weight:600">${r.vB?fmtE(r.vB):'—'}</td>
+      <td style="font-family:var(--font-num);text-align:right"><span class="${deltaClass}">${d!==0?sign+fmtE(Math.abs(d))+pctStr:'='}</span></td>
       <td><div style="display:flex;flex-direction:column;gap:2px">${barA}${barB}</div></td>
     </tr>`;
   }).join('') + '</tbody>';
@@ -2754,8 +3160,8 @@ function renderHistoric() {
   const previews = sbSettingGet('hist_previews') || {};  // key: "yr-mo" -> true
   const brutVals = sbSettingGet('hist_brut') || {};       // key: "yr" -> value
 
-  const thS = 'background:var(--surface2);padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-family:"DM Mono",monospace;white-space:nowrap;border:1px solid var(--border)';
-  const tdS = (bold,color,bg) => `padding:4px 6px;border:1px solid var(--border);font-family:"DM Mono",monospace;font-size:12px;text-align:right;${bold?'font-weight:700;':''}${color?'color:'+color+';':''}${bg?'background:'+bg+';':''}`;
+  const thS = 'background:var(--surface2);padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-family:var(--font-num);white-space:nowrap;border:1px solid var(--border)';
+  const tdS = (bold,color,bg) => `padding:4px 6px;border:1px solid var(--border);font-family:var(--font-num);font-size:12px;text-align:right;${bold?'font-weight:700;':''}${color?'color:'+color+';':''}${bg?'background:'+bg+';':''}`;
   const tdL = 'padding:7px 10px;border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap;background:var(--surface2);position:sticky;left:0;z-index:1';
 
   let html = `<thead><tr>
@@ -2773,7 +3179,7 @@ function renderHistoric() {
       const bg = isPreview ? 'var(--warn-bg)' : '';
       html += `<td style="padding:0;border:1px solid var(--border);${bg?'background:'+bg+';':''}" title="Doble clic per marcar/desmarcar com a previsió">
         <input type="number"
-          style="width:100px;padding:4px 6px;border:none;background:transparent;font-family:'DM Mono',monospace;font-size:12px;text-align:right;color:var(--text);-moz-appearance:textfield;display:block"
+          style="width:100px;padding:4px 6px;border:none;background:transparent;font-family:var(--font-num);font-size:12px;text-align:right;color:var(--text);-moz-appearance:textfield;display:block"
           value="${val ? val.toFixed(2) : ''}"
           placeholder="—"
           onchange="histCellEdit(${yr},${mi},this.value)"
@@ -2799,7 +3205,7 @@ function renderHistoric() {
     const val = brutVals[yr] || '';
     html += `<td style="${tdS(false,'var(--muted)')}">
       <input type="number"
-        style="width:100px;padding:0;border:none;background:transparent;font-family:'DM Mono',monospace;font-size:12px;text-align:right;color:var(--accent2);font-weight:400;-moz-appearance:textfield"
+        style="width:100px;padding:0;border:none;background:transparent;font-family:var(--font-num);font-size:12px;text-align:right;color:var(--accent2);font-weight:400;-moz-appearance:textfield"
         value="${val}"
         placeholder="—"
         onchange="histBrutEdit(${yr},this.value)"
@@ -2809,7 +3215,7 @@ function renderHistoric() {
   html += '</tr>';
 
   // Total net
-  html += `<tr style="background:rgba(37,99,235,0.04)"><td style="${tdL};color:var(--accent)">Total net</td>`;
+  html += `<tr style="background:rgba(30,107,82,0.04)"><td style="${tdL};color:var(--accent)">Total net</td>`;
   YEARS.forEach(yr => {
     const total = Object.values(nomData[yr]||{}).reduce((s,v)=>s+v,0);
     html += `<td style="${tdS(true,'var(--accent)')}">${total ? fmtE(total) : '—'}</td>`;
@@ -2932,26 +3338,48 @@ function calcSalary() {
 }
 
 function showTab(tab) {
-  document.querySelectorAll('.app').forEach(a=>a.classList.remove('visible'));
-  document.getElementById('tab-'+tab).classList.add('visible');
-  document.querySelectorAll('nav button').forEach((b,i)=>{
-    b.classList.toggle('active', TABS[i]===tab);
+  if (tab === 'resum') tab = _resumView;
+  if (tab === 'grafics') tab = 'anual';
+  if (RESUM_VIEWS.includes(tab)) _resumView = tab;
+  document.querySelectorAll('.app').forEach(a => a.classList.remove('visible'));
+  document.getElementById('tab-' + tab).classList.add('visible');
+  if (tab === 'anual') document.getElementById('tab-grafics').classList.add('visible');
+  const group = NAV_GROUP[tab];
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    const on = b.dataset.nav === group || (b.closest('.bottomnav') && b.dataset.nav === 'more' && ['categories','merchants'].includes(tab));
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  if(tab==='anual') renderAnnual();
-  else if(tab==='grafics') renderCharts();
-  else if(tab==='categories') renderCategories();
-  else if(tab==='merchants') renderMerchants();
-  else if(tab==='analisi') { initAnalysisSelectors(true); renderAnalysis(); }
-  else if(tab==='historic') renderHistoric();
-  else if(tab==='cercar') { initSearchFilters(); renderSearch(); setTimeout(() => document.getElementById('s-text')?.focus(), 50); }
+  // Resum sub-navigation
+  const isResum = RESUM_VIEWS.includes(tab);
+  document.getElementById('resumBar').classList.toggle('visible', isResum);
+  document.getElementById('yearLabel').style.display = tab === 'anual' ? '' : 'none';
+  document.querySelectorAll('[data-resum]').forEach(b => {
+    b.classList.toggle('active', b.dataset.resum === tab);
+    b.setAttribute('aria-selected', b.dataset.resum === tab ? 'true' : 'false');
+  });
+  window.scrollTo(0, 0);
+  if (tab === 'anual') { renderAnnual(); renderCharts(); }
+  else if (tab === 'categories') renderCategories();
+  else if (tab === 'merchants') renderMerchants();
+  else if (tab === 'analisi') { initAnalysisSelectors(true); renderAnalysis(); }
+  else if (tab === 'historic') renderHistoric();
+  else if (tab === 'cercar') {
+    initSearchFilters(); renderSearch();
+    if (matchMedia('(min-width: 900px)').matches) setTimeout(() => document.getElementById('s-text')?.focus(), 50);
+  }
 }
 
 function selectMonth(m) {
   state.month = m;
-  renderMonthTabs();
-  renderCards();
-  renderTable();
-  renderMonthBar();
+  refreshViews();
+}
+
+// Previous / next month, crossing years
+function shiftMonth(d) {
+  const dt = new Date(state.year, state.month + d, 1);
+  state.month = dt.getMonth(); state.year = dt.getFullYear();
+  refreshViews();
 }
 
 function onYearChange() {
@@ -2959,15 +3387,45 @@ function onYearChange() {
   refreshViews();
 }
 
+// Swipe left/right on the month view to change month
+(function () {
+  let x0 = null, y0 = null;
+  document.addEventListener('touchstart', e => {
+    if (!e.target.closest('#tab-mes') || e.touches.length !== 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && !document.querySelector('.modal-bg.open')) shiftMonth(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+
 // Expense modal
-function openAddModal() {
+// prefill: optional {cat, amount} (e.g. from "Encara no hi ha Llum aquest mes")
+function openAddModal(prefill) {
   if (!canWrite()) return;
   state.editingId = null;
   document.getElementById('modalTitle').textContent = 'Afegir despesa';
+  document.getElementById('f-delete').style.display = 'none';
   populateExpenseForm();
-  setSign(-1);
+  const pre = prefill && typeof prefill === 'object' && prefill.cat ? prefill : null;
+  setSign(pre && getCat(pre.cat).type === 'ingressos' ? 1 : -1);
+  if (pre) {
+    document.getElementById('f-cat').value = pre.cat;
+    if (pre.amount) document.getElementById('f-amount').value = pre.amount;
+  }
+  if (isCurrentMonth(state.year, state.month)) document.getElementById('f-day').value = new Date().getDate();
   document.getElementById('expenseModal').classList.add('open');
   setTimeout(() => document.getElementById('f-amount').focus(), 50);
+}
+
+async function deleteFromModal() {
+  const id = state.editingId;
+  if (!id) return;
+  closeModal('expenseModal');
+  await deleteWithUndo(id);
 }
 
 function editExpense(id) {
@@ -2975,6 +3433,7 @@ function editExpense(id) {
   if (!found) { showToast('No s\'ha trobat la despesa', 'error'); return; }
   state.editingId = Number(id);
   document.getElementById('modalTitle').textContent = 'Editar despesa';
+  document.getElementById('f-delete').style.display = '';
   // Amounts are stored positive: income vs expense comes from the category type
   const sign = getCat(found.cat).type === 'ingressos' ? 1 : -1;
   populateExpenseForm(found);
@@ -3163,7 +3622,7 @@ function showToast(msg, type) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.style.background = type==='error'?'var(--danger)':'var(--accent)';
-  t.style.color = 'white';
+  t.style.color = type==='error'?'var(--bg)':'var(--accent-ink)';
   t.classList.add('show');
   clearTimeout(_toastTimer);
   _toastTimer = setTimeout(()=>t.classList.remove('show'), type==='error' ? 5000 : 2500);
@@ -3402,7 +3861,6 @@ let importMonth = 0;   // reference month (used for lines without a usable date)
 let importYear = new Date().getFullYear();
 
 function openImportModal() {
-  document.getElementById('dataMenu').style.display = 'none';
   if (!canWrite()) return;
   refreshFormatSelector();
   const mSel = document.getElementById('import-month');
@@ -3517,6 +3975,10 @@ function analyzeImport() {
     let cat;
     if (r.isPositive) cat = known && !isSkip ? known.cat : incomeCat;
     else cat = known && !isSkip ? known.cat : defaultCat;
+    // Not known yet: a keyword rule may decide the category
+    let rule = !known ? findRule(r.merchant) : null;
+    if (rule && !r.isPositive && getCat(rule.cat).type === 'ingressos') rule = null;
+    if (rule) cat = rule.cat;
     const parts = r.date ? parseDateParts(r.date) : null;
     const ym = useDates ? inferYearMonth(parts, importYear, importMonth) : { year: importYear, month: importMonth };
     return {
@@ -3530,7 +3992,8 @@ function analyzeImport() {
       notes:      '',
       isPositive: r.isPositive,
       wasKnown:   !!known && !isSkip,
-      wasSkip:    isSkip
+      wasSkip:    isSkip,
+      ruleKw:     rule ? rule.kw : null
     };
   });
 
@@ -3554,6 +4017,94 @@ function updateRefundHint(i) {
   if (el) el.style.display = isRefundRow(importedRows[i], cat) ? '' : 'none';
 }
 
+// ── Keyword rules: "si el nom conté LIDL → Menjar+super" ─────────────────────
+function getRules() { const r = sbSettingGet('import_rules'); return Array.isArray(r) ? r : []; }
+function findRule(merchant) {
+  const m = String(merchant || '').toUpperCase();
+  return getRules().filter(r => r && r.kw && r.cat && m.includes(r.kw)).sort((a, b) => b.kw.length - a.kw.length)[0] || null;
+}
+async function addRule(kw, cat) {
+  kw = String(kw || '').trim().toUpperCase();
+  if (kw.length < 3) { showToast('La paraula ha de tenir almenys 3 lletres', 'error'); return false; }
+  if (!cat || cat === '__new__') { showToast('Tria una categoria', 'error'); return false; }
+  if (!canWrite()) return false;
+  await sbSettingSet('import_rules', [...getRules().filter(r => r.kw !== kw), { kw, cat }]);
+  return true;
+}
+async function deleteRule(kw) {
+  if (!canWrite()) return;
+  await sbSettingSet('import_rules', getRules().filter(r => r.kw !== kw));
+  renderRules();
+  showToast('Regla eliminada');
+}
+function renderRules() {
+  const el = document.getElementById('rulesList');
+  if (!el) return;
+  const rules = getRules();
+  el.innerHTML = rules.length ? rules.map(r => `
+    <div class="merchant-row" data-kw="${esc(r.kw)}">
+      <span class="merchant-name">conté «${esc(r.kw)}»</span>
+      <span style="display:flex;align-items:center;gap:8px;min-width:0">${catIconHtml(r.cat, 'sm')}<span>${esc(getCat(r.cat).name)}</span></span>
+      <button class="btn danger sm" onclick="deleteRule(this.closest('.merchant-row').dataset.kw)" aria-label="Eliminar la regla ${esc(r.kw)}">Treure</button>
+    </div>`).join('') : '<p style="font-size:13px;color:var(--muted)">Encara no tens cap regla.</p>';
+  const sel = document.getElementById('rule-cat');
+  if (sel) { const prev = sel.value; sel.innerHTML = categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(''); if (prev) sel.value = prev; }
+}
+async function addRuleFromForm(ev) {
+  ev.preventDefault();
+  const kw = document.getElementById('rule-kw').value;
+  if (await addRule(kw, document.getElementById('rule-cat').value)) {
+    document.getElementById('rule-kw').value = '';
+    renderRules();
+    showToast('Regla creada');
+  }
+}
+
+// Common first word of merchants (LIDL 4512 BCN, LIDL 0911 GIRONA → LIDL)
+const RULE_STOPWORDS = new Set(['COMPRA','COMPRAS','PAGO','PAGAMENT','TARJETA','TARGETA','CARD','BIZUM','TRANSF','TRANSFERENCIA','TRANSFERENCIA','RECIBO','REBUT','DEVOLUCIO','DEVOLUCION','CARGO','ABONO','COMISION','APP','WWW','HTTPS']);
+function merchantKeyword(m) {
+  const w = String(m || '').toUpperCase().replace(/[^A-ZÀ-ÚÑÇ ]/g, ' ').trim().split(/\s+/).find(x => x.length >= 3 && !RULE_STOPWORDS.has(x));
+  return w || null;
+}
+
+function reviewRowHtml(r, i, ymList) {
+  const skipChecked = r.wasSkip ? 'checked' : '';
+  const badge = r.wasKnown ? '<span class="known-badge">★ conegut</span>'
+    : r.ruleKw ? `<span class="known-badge">regla «${esc(r.ruleKw)}»</span>` : '';
+  return `
+    <div class="review-item" id="review-${i}" style="${r.wasSkip ? 'opacity:0.45' : ''}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+        <div style="display:flex;gap:10px;align-items:flex-start;min-width:0">
+          <input type="checkbox" class="rv-sel" id="rv-sel-${i}" data-idx="${i}" onchange="updateBulk()" aria-label="Seleccionar ${esc(r.merchant)}">
+          <div style="min-width:0">
+            <div class="review-merchant">${esc(r.merchant)} ${badge}
+              ${r.wasSkip ? '<span style="color:var(--muted);font-size:10px;font-weight:600;margin-left:6px">⊘ ignorar</span>' : ''}</div>
+            <div class="review-meta">${r.date ? esc(r.date) : ''}
+              <span id="rv-refund-${i}" style="color:var(--income);font-weight:600;${isRefundRow(r, r.cat) ? '' : 'display:none'}"> · ↩ devolució</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap">
+          <div class="review-amount" style="color:${r.isPositive ? 'var(--income)' : 'var(--text)'}">${r.isPositive ? '+' : '−'}${fmtE(Math.abs(r.amount))}</div>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer">
+            <input type="checkbox" id="rv-skip-${i}" ${skipChecked} onchange="toggleSkipRow(${i},this.checked)" style="accent-color:var(--danger);width:16px;height:16px">
+            No importar
+          </label>
+        </div>
+      </div>
+      <div class="review-selects" id="rv-selects-${i}" style="flex-wrap:wrap;${r.wasSkip ? 'display:none' : ''}">
+        <select id="rv-cat-${i}" aria-label="Categoria" style="flex:2;min-width:140px" onchange="handleCatSelect('rv-cat-${i}');updateRefundHint(${i})">
+          ${categories.filter(c => r.isPositive ? true : c.type !== 'ingressos').map(c =>
+            `<option value="${esc(c.id)}" ${c.id === r.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+          <option value="__new__" style="color:var(--accent);font-weight:600">+ Nova categoria...</option>
+        </select>
+        <select id="rv-ym-${i}" aria-label="Mes" style="flex:1;min-width:120px" title="Mes on es guardarà">
+          ${ymList.map(([y, m]) => `<option value="${ymKey(y, m)}" ${y === r.year && m === r.month ? 'selected' : ''}>${ymLabel(y, m)}</option>`).join('')}
+        </select>
+        <input type="text" id="rv-notes-${i}" aria-label="Notes" value="${esc(r.notes || r.merchant)}" placeholder="Notes..." style="flex:3;min-width:140px">
+      </div>
+    </div>`;
+}
+
 function openReviewModal() {
   // Months involved (each line goes to the month of its own date)
   const yms = new Map();
@@ -3566,43 +4117,45 @@ function openReviewModal() {
     ? `L'extracte inclou ${months.size} mesos: cada moviment s'assignarà al mes de la seva data (es pot canviar a cada línia).`
     : `Tots els moviments aniran a ${ymLabel(importedRows[0]?.year ?? importYear, importedRows[0]?.month ?? importMonth)}.`;
 
-  document.getElementById('reviewList').innerHTML = importedRows.map((r,i) => {
-    const skipChecked = r.wasSkip ? 'checked' : '';
-    const itemStyle = r.wasSkip ? 'opacity:0.45' : '';
-    return `
-    <div class="review-item" id="review-${i}" style="${itemStyle}">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-        <div>
-          <div class="review-merchant">
-            ${esc(r.merchant)}
-            ${r.wasKnown ? '<span class="known-badge">★ conegut</span>' : ''}
-            ${r.wasSkip  ? '<span style="color:var(--muted);font-size:10px;font-weight:600;margin-left:6px">⊘ ignorar</span>' : ''}
-          </div>
-          <div class="review-meta">${r.date ? esc(r.date) + ' · ' : ''}${fmtE(Math.abs(r.amount))}
-            <span id="rv-refund-${i}" style="color:var(--income);font-weight:600;${isRefundRow(r, r.cat)?'':'display:none'}"> · ↩ devolució</span></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;white-space:nowrap">
-          <div class="review-amount" style="color:${r.isPositive?'var(--income)':'var(--danger)'}">${r.isPositive?'+':'-'}${fmtE(Math.abs(r.amount))}</div>
-          <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer">
-            <input type="checkbox" id="rv-skip-${i}" ${skipChecked} onchange="toggleSkipRow(${i},this.checked)" style="accent-color:var(--danger);width:14px;height:14px">
-            No importar
-          </label>
-        </div>
+  const known = [], pending = [];
+  importedRows.forEach((r, i) => (r.wasKnown || r.ruleKw ? known : pending).push(i));
+
+  // Rule suggestions: 2+ new lines sharing their first word
+  const groups = {};
+  pending.forEach(i => { const r = importedRows[i]; if (r.wasSkip) return; const kw = merchantKeyword(r.merchant); if (kw) (groups[kw] = groups[kw] || []).push(i); });
+  const suggestions = Object.entries(groups).filter(([, idx]) => idx.length >= 2).slice(0, 3);
+  window._ruleSuggestions = Object.fromEntries(suggestions);
+  const catOpts = sel => categories.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+
+  let html = '';
+  html += suggestions.map(([kw, idx]) => `
+    <div class="rv-suggest" id="rv-sug-${esc(kw)}">
+      <span class="t">Suggeriment de regla</span>
+      <span>Si el nom conté <b>«${esc(kw)}»</b> (${idx.length} moviments aquí), posa-ho a:</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="rv-sug-cat-${esc(kw)}" aria-label="Categoria per a ${esc(kw)}" style="flex:1;min-width:160px">${catOpts(importedRows[idx[0]].cat)}</select>
+        <button class="btn" type="button" onclick="acceptRuleSuggestion('${jsq(kw)}')">Crear regla</button>
+        <button class="btn ghost" type="button" onclick="document.getElementById('rv-sug-${jsq(kw)}').remove()">Ara no</button>
       </div>
-      <div class="review-selects" id="rv-selects-${i}" style="flex-wrap:wrap;${r.wasSkip?'display:none':''}">
-        <select id="rv-cat-${i}" style="flex:2;min-width:140px" onchange="handleCatSelect('rv-cat-${i}');updateRefundHint(${i})">
-          ${categories.filter(c => r.isPositive ? true : c.type!=='ingressos').map(c =>
-            `<option value="${esc(c.id)}" ${c.id===r.cat?'selected':''}>${esc(c.name)}</option>`
-          ).join('')}
-          <option value="__new__" style="color:var(--accent);font-weight:600">+ Nova categoria...</option>
-        </select>
-        <select id="rv-ym-${i}" style="flex:1;min-width:120px" title="Mes on es guardarà">
-          ${ymList.map(([y, m]) => `<option value="${ymKey(y, m)}" ${y===r.year && m===r.month?'selected':''}>${ymLabel(y, m)}</option>`).join('')}
-        </select>
-        <input type="text" id="rv-notes-${i}" value="${esc(r.notes || r.merchant)}" placeholder="Notes..." style="flex:3;min-width:140px">
-      </div>
-    </div>`;
-  }).join('');
+    </div>`).join('');
+  if (pending.length) {
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+      <h4 class="day-title" style="margin:0">${pending.length} per revisar</h4>
+      <button type="button" class="btn ghost sm" onclick="selectAllPending()">Seleccionar tots</button></div>`;
+    html += pending.map(i => reviewRowHtml(importedRows[i], i, ymList)).join('');
+  }
+  if (known.length) {
+    html += `<div class="rv-known-bar">
+      <span style="flex:1">✓ <b>${known.length}</b> ${known.length === 1 ? 'ja té' : 'ja tenen'} categoria (comerços coneguts o regles)</span>
+      <button type="button" class="btn ghost sm" id="rvKnownBtn" onclick="toggleKnownRows()">Mostrar</button></div>
+      <div id="rvKnown" style="display:none;flex-direction:column;gap:10px">${known.map(i => reviewRowHtml(importedRows[i], i, ymList)).join('')}</div>`;
+  }
+  document.getElementById('reviewList').innerHTML = html;
+  const bulkCat = document.getElementById('rvBulkCat');
+  const expCats = categories.filter(c => c.type !== 'ingressos');
+  bulkCat.innerHTML = [...expCats, ...categories.filter(c => c.type === 'ingressos')].map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  bulkCat.value = expCats.find(c => c.id === 'altres')?.id || expCats[0]?.id || '';
+  updateBulk();
 
   // Reset result panel in case it was shown from a previous import
   document.getElementById('importResult').style.display = 'none';
@@ -3615,6 +4168,55 @@ function openReviewModal() {
   const closeBtn = document.querySelector('#importActions .btn.ghost');
   if (closeBtn) closeBtn.textContent = 'Cancel·lar';
   document.getElementById('reviewModal').classList.add('open');
+}
+
+function toggleKnownRows() {
+  const el = document.getElementById('rvKnown');
+  const show = el.style.display === 'none';
+  el.style.display = show ? 'flex' : 'none';
+  document.getElementById('rvKnownBtn').textContent = show ? 'Amagar' : 'Mostrar';
+}
+
+function selectedRows() { return [...document.querySelectorAll('#reviewList .rv-sel:checked')].map(c => parseInt(c.dataset.idx)); }
+function updateBulk() {
+  const n = selectedRows().length;
+  const bar = document.getElementById('rvBulk');
+  bar.style.display = n ? 'flex' : 'none';
+  document.getElementById('rvBulkCount').textContent = `${n} ${n === 1 ? 'seleccionat' : 'seleccionats'}`;
+}
+function selectAllPending() {
+  document.querySelectorAll('#reviewList > .review-item .rv-sel').forEach(c => { c.checked = true; });
+  updateBulk();
+}
+// Set the same category on every selected line
+function applyBulkCategory() {
+  const cat = document.getElementById('rvBulkCat').value;
+  let n = 0;
+  selectedRows().forEach(i => {
+    const sel = document.getElementById('rv-cat-' + i);
+    if (sel && [...sel.options].some(o => o.value === cat)) { sel.value = cat; updateRefundHint(i); n++; }
+    document.getElementById('rv-sel-' + i).checked = false;
+  });
+  updateBulk();
+  showToast(n ? `Categoria aplicada a ${n} ${n === 1 ? 'moviment' : 'moviments'}` : 'Cap moviment admet aquesta categoria', n ? '' : 'error');
+}
+function skipSelectedRows() {
+  selectedRows().forEach(i => {
+    const cb = document.getElementById('rv-skip-' + i);
+    if (cb) { cb.checked = true; toggleSkipRow(i, true); }
+    document.getElementById('rv-sel-' + i).checked = false;
+  });
+  updateBulk();
+}
+async function acceptRuleSuggestion(kw) {
+  const cat = document.getElementById('rv-sug-cat-' + kw).value;
+  if (!(await addRule(kw, cat))) return;
+  (window._ruleSuggestions[kw] || []).forEach(i => {
+    const sel = document.getElementById('rv-cat-' + i);
+    if (sel && [...sel.options].some(o => o.value === cat)) { sel.value = cat; updateRefundHint(i); }
+  });
+  document.getElementById('rv-sug-' + kw)?.remove();
+  showToast(`Regla creada: «${kw}» → ${getCat(cat).name}`);
 }
 
 let _importing = false;
@@ -3749,7 +4351,7 @@ async function doConfirmImport() {
     html += `<div id="skippedList">` + skippedRows.map((r,i) =>
       `<div id="dup-row-${i}" onclick="openDupDetail(${i})" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;cursor:pointer;transition:background 0.15s" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background=''">
         <div>
-          <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600">${esc(r.merchant)}</div>
+          <div style="font-family:var(--font-num);font-size:12px;font-weight:600">${esc(r.merchant)}</div>
           <div style="font-size:11px;color:var(--muted)">${r.day ? r.day + ' · ' : ''}${fmtE(Math.abs(r.amount))}</div>
         </div>
         <div id="dup-status-${i}" style="font-size:11px;color:var(--muted)">Clicar per revisar →</div>
@@ -3782,7 +4384,7 @@ function openDupDetail(idx) {
   const existingHtml = existingInMonth
     ? `<div style="padding:10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px">
         <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Ja existent</div>
-        <div style="font-family:'DM Mono',monospace;font-weight:600">${amountHtml(existingInMonth)}</div>
+        <div style="font-family:var(--font-num);font-weight:600">${amountHtml(existingInMonth)}</div>
         <div style="font-size:12px;color:var(--muted)">${existingInMonth.day ? 'Dia '+existingInMonth.day+' · ':''} ${esc(getCat(existingInMonth.cat).name)}${existingInMonth.notes ? ' · '+esc(existingInMonth.notes) : ''}</div>
       </div>`
     : '';
@@ -3791,7 +4393,7 @@ function openDupDetail(idx) {
     ${existingHtml}
     <div style="padding:10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);margin-bottom:0">
       <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Nova entrada · ${esc(ymLabel(r.year, r.month))}</div>
-      <div style="font-family:'DM Mono',monospace;font-weight:600">${fmtE(Math.abs(r.amount))}</div>
+      <div style="font-family:var(--font-num);font-weight:600">${fmtE(Math.abs(r.amount))}</div>
       <div style="font-size:12px;color:var(--muted)">${r.day ? 'Dia '+r.day+' · ':''} ${esc(r.date||'')}</div>
     </div>`;
 
@@ -3867,6 +4469,7 @@ async function importDupRow() {
 // MERCHANTS VIEW
 // ============================================================
 function renderMerchants() {
+  renderRules();
   const search = (document.getElementById('merchantSearch')?.value || '').toLowerCase();
   const container = document.getElementById('merchantsContainer');
   if (!container) return;
@@ -3976,7 +4579,7 @@ function renderSearch() {
   if (!res.length) { tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">Cap resultat</div></td></tr>`; return; }
   tbody.innerHTML = res.slice(0, LIMIT).map(e => `
     <tr class="${e.pending ? 'is-pending' : ''}">
-      <td style="font-family:'DM Mono',monospace;font-size:12px;white-space:nowrap;color:var(--muted)">${e.day ? String(e.day).padStart(2,'0') + '/' : ''}${String(e.month + 1).padStart(2,'0')}/${e.year}</td>
+      <td style="font-family:var(--font-num);font-size:12px;white-space:nowrap;color:var(--muted)">${e.day ? String(e.day).padStart(2,'0') + '/' : ''}${String(e.month + 1).padStart(2,'0')}/${e.year}</td>
       <td><span class="cat-badge cat-badge-link" onclick="openDetail('${jsq(e.cat)}',${e.month},${e.year})">${esc(getCat(e.cat).name)}</span>${e.pending ? '<span class="pending-badge">no compta</span>' : ''}</td>
       <td class="amount-cell" style="white-space:nowrap">${amountHtml(e)}</td>
       <td class="notes-cell" title="${esc(e.notes)}">${esc(e.notes) || '—'}</td>
@@ -4016,7 +4619,6 @@ function downloadText(text, filename, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function exportCsvAll() {
-  document.getElementById('dataMenu').style.display = 'none';
   const list = allExpenses();
   if (!list.length) { showToast('No hi ha apunts per exportar', 'error'); return; }
   downloadText(expensesToCsv(list), 'despeses-' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv;charset=utf-8');
@@ -4044,7 +4646,8 @@ function cycleTheme() {
 }
 function applyThemeLabel() {
   const item = document.getElementById('themeMenuItem');
-  if (item) item.textContent = '◐ Tema: ' + THEME_LABELS[getThemePref()];
+  const span = item && item.querySelector('span');
+  if (span) span.textContent = 'Tema: ' + THEME_LABELS[getThemePref()];
   const meta = document.getElementById('meta-theme-color');
   if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#ffffff');
 }
@@ -4127,13 +4730,13 @@ function showApp() {
   document.getElementById('loginScreen').classList.remove('visible');
   document.getElementById('diag').style.display = 'none';
   // Remove all inline display styles — let CSS .visible handle it
-  document.querySelectorAll('header, .app').forEach(el => el.style.removeProperty('display'));
+  document.getElementById('shell').style.removeProperty('display');
 }
 
 function showLogin() {
   document.getElementById('loginScreen').classList.add('visible');
   document.getElementById('diag').style.display = 'none';
-  document.querySelectorAll('header').forEach(el => el.style.display = 'none');
+  document.getElementById('shell').style.display = 'none';
   updateLoginOfflineOption();
 }
 
