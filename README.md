@@ -25,6 +25,11 @@ Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Su
 - **Importació d'extractes:** cada moviment va al mes de la seva data; els comerços coneguts queden
   plegats; selecció múltiple; regles per paraula clau («conté LIDL → Menjar+super»); detecta duplicats i
   devolucions
+- **Afegir ràpid:** import primer, botons amb les categories més usades, Intro per desar i «Desar i una altra»
+- **Etiquetes:** escriu `#etiqueta` (o al camp Etiquetes) per agrupar moviments de categories diferents
+  (un viatge, una obra…); vista a Resum › Etiquetes, reanomenar/treure, i etiquetar resultats del cercador
+- **Comparacions i previsions:** el mes es compara amb la mitjana i amb el mateix mes de l'any passat;
+  a Resum › L'any hi ha la previsió d'estalvi a 31 de desembre
 - Cercador de tots els apunts, exportació a CSV (Excel) i backups JSON
 - Pressupost mensual per categoria
 - Mode fosc (automàtic / clar / fosc) i funcionament sense connexió (només lectura)

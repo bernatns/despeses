@@ -2,7 +2,7 @@
 // - The app itself (index.html): network first, cached copy as fallback (updates arrive immediately)
 // - Versioned CDN files (supabase-js, fonts): cache first
 // - Supabase API calls are NEVER cached (data goes through the app's own read-only offline cache)
-const CACHE = 'despeses-v6.0';
+const CACHE = 'despeses-v6.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {

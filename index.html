@@ -403,8 +403,8 @@
   .resum-bar-row { display:flex; align-items:center; justify-content:space-between; gap: 12px; margin-bottom: 12px; }
   .resum-bar h1 { font-size: 24px; font-weight: 700; }
   .year-label { display:flex; align-items:center; gap:6px; font-size: 13px; color: var(--muted); }
-  .segmented { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface2); max-width: 480px; }
-  .segmented button { min-height: 36px; border-radius: 9px; border: none; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .segmented { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface2); max-width: 480px; }
+  .segmented button { min-height: 36px; padding: 0 4px; border-radius: 9px; border: none; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
   .segmented button.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
 
   /* month view */
@@ -508,6 +508,37 @@
     .toast { left: 16px; right: 16px; bottom: calc(150px + env(safe-area-inset-bottom)); text-align: center; }
     .cv-stats .v { font-size: 15px; }
   }
+
+  /* add/edit form (v6.1) */
+  .sign-seg { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 14px; max-width: none; }
+  .sign-seg button.on-neg { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
+  .sign-seg button.on-pos { background: var(--surface); color: var(--income); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
+  .amount-wrap { display:flex; align-items:center; gap: 8px; border: 1px solid var(--border); border-radius: 14px; padding: 0 14px; background: var(--surface); }
+  .amount-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,107,82,0.25); }
+  .amount-wrap input { border: none !important; box-shadow: none !important; padding: 8px 0 !important; font-family: var(--font-display); font-size: 30px !important; font-weight: 700; min-height: 58px; background: none; }
+  .amount-wrap span { font-size: 22px; font-weight: 600; color: var(--muted); }
+  .chips { display:flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chips:empty { display: none; }
+  .chip { display:inline-flex; align-items:center; gap: 6px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .chip .cat-icon { width: 24px; height: 24px; border-radius: 999px; }
+  .chip .cat-icon svg { width: 13px; height: 13px; }
+  .chip.on { border-color: var(--accent); background: rgba(30,107,82,0.10); color: var(--accent); font-weight: 600; }
+  .check-card { display:flex; align-items:center; gap: 10px; cursor:pointer; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); }
+  .check-card input { width: 18px; height: 18px; flex-shrink: 0; }
+  .more-opts summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); padding: 6px 0; list-style-position: inside; }
+  .form-actions { flex-wrap: wrap; }
+  .tag { display:inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: rgba(30,107,82,0.10); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+  .tag-row { width:100%; display:flex; align-items:center; gap: 12px; min-height: 60px; padding: 10px 14px; background:none; border:none; border-top: 1px solid var(--border); color: var(--text); font: inherit; text-align:left; cursor:pointer; }
+  .tag-row:first-child { border-top: none; }
+  .tag-row:hover { background: var(--row-alt); }
+  .tag-badge { width: 38px; height: 38px; border-radius: 11px; display:inline-flex; align-items:center; justify-content:center; background: rgba(30,107,82,0.12); color: var(--accent); font-weight: 700; font-size: 18px; flex-shrink: 0; }
+  .forecast-panel { display:flex; flex-direction:column; gap: 10px; margin-bottom: 16px; }
+  .forecast-panel .big { font-family: var(--font-display); font-size: 28px; font-weight: 700; }
+  .forecast-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .forecast-grid > div { background: var(--surface2); border-radius: 12px; padding: 10px 12px; }
+  .forecast-grid .label { font-size: 12px; color: var(--muted); }
+  .forecast-grid .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  @media (max-width: 600px) { .form-actions .btn { flex: 1 1 auto; } #f-delete { flex: 0 0 auto; } }
 </style>
 </head>
 <body>
@@ -558,7 +589,7 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.0</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.1</span></div>
 </aside>
 
 <div class="main-col">
@@ -580,6 +611,7 @@
     <button role="tab" data-resum="anual" onclick="showTab('anual')">L'any</button>
     <button role="tab" data-resum="analisi" onclick="showTab('analisi')">Comparar</button>
     <button role="tab" data-resum="historic" onclick="showTab('historic')">Nòmines</button>
+    <button role="tab" data-resum="tags" onclick="showTab('tags')">Etiquetes</button>
   </div>
 </div>
 
@@ -627,10 +659,13 @@
 <div class="app" id="tab-cercar">
   <div class="section-header" style="flex-wrap:wrap;gap:10px">
     <div class="section-title">Cercar apunts</div>
-    <button class="btn ghost sm" onclick="exportSearchCsv()">⬇ CSV dels resultats</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="tagSearchResults()"># Etiquetar resultats</button>
+      <button class="btn ghost sm" onclick="exportSearchCsv()">⬇ CSV dels resultats</button>
+    </div>
   </div>
   <div class="search-filters">
-    <input type="search" id="s-text" placeholder="Text, nota, categoria o import..." oninput="renderSearch()" style="flex:3;min-width:200px">
+    <input type="search" id="s-text" placeholder="Text, nota, #etiqueta, categoria o import..." oninput="renderSearch()" style="flex:3;min-width:200px">
     <select id="s-year" onchange="renderSearch()" style="flex:1;min-width:110px"></select>
     <select id="s-cat" onchange="renderSearch()" style="flex:1;min-width:150px"></select>
     <select id="s-type" onchange="renderSearch()" style="flex:1;min-width:140px">
@@ -857,6 +892,12 @@
   </div>
 </div>
 
+<!-- ETIQUETES VIEW (inside Resum) -->
+<div class="app" id="tab-tags">
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;max-width:640px">Les etiquetes agrupen moviments de categories diferents (un viatge, una obra a casa...). Afegeix-les en crear o editar un moviment, o etiqueta els resultats d'una cerca.</p>
+  <div class="day-card" id="tagsList" style="max-width:760px"></div>
+</div>
+
 <!-- MÉS / CONFIGURACIÓ VIEW -->
 <div class="app" id="tab-more">
   <h1 class="view-title">Més</h1>
@@ -878,7 +919,7 @@
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.0</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.1</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -897,54 +938,61 @@
 <div class="modal-bg" id="expenseModal">
   <div class="modal">
     <h3 id="modalTitle">Afegir despesa</h3>
+    <div class="segmented sign-seg" role="group" aria-label="Tipus de moviment">
+      <button type="button" id="sign-neg" onclick="setSign(-1)">− Despesa</button>
+      <button type="button" id="sign-pos" onclick="setSign(1)">+ Ingrés</button>
+    </div>
+    <div class="form-row amount-row">
+      <label class="form-label" for="f-amount">Import</label>
+      <div class="amount-wrap"><input type="text" id="f-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" onkeydown="if(event.key==='Enter'){event.preventDefault();saveExpense();}"><span>€</span></div>
+    </div>
     <div class="form-row">
       <div class="form-label">Categoria</div>
-      <select id="f-cat" onchange="handleCatSelect('f-cat')"></select>
+      <div class="chips" id="f-chips" role="group" aria-label="Categories més usades"></div>
+      <select id="f-cat" aria-label="Totes les categories" onchange="handleCatSelect('f-cat');renderCatChips()"></select>
     </div>
     <div class="form-row">
-      <div class="form-label" style="display:flex;justify-content:space-between;align-items:center">
-        <span>Import (€)</span>
-        <div style="display:flex;gap:4px">
-          <button type="button" id="sign-neg" onclick="setSign(-1)" style="padding:2px 10px;border-radius:5px;border:1px solid var(--border);background:var(--danger);color:white;font-size:11px;cursor:pointer;font-weight:600">− Despesa</button>
-          <button type="button" id="sign-pos" onclick="setSign(1)" style="padding:2px 10px;border-radius:5px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:11px;cursor:pointer">+ Ingrés</button>
-        </div>
-      </div>
-      <input type="number" id="f-amount" step="0.01" min="0" placeholder="0.00" style="width:100%">
+      <label class="form-label" for="f-notes">Notes</label>
+      <input type="text" id="f-notes" placeholder="Descripció opcional..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveExpense();}">
     </div>
     <div class="form-row">
-      <div class="form-label">Notes</div>
-      <input type="text" id="f-notes" placeholder="Descripció opcional...">
+      <label class="form-label" for="f-tags">Etiquetes</label>
+      <input type="text" id="f-tags" list="tagList" autocomplete="off" autocapitalize="off" placeholder="p. ex. menorca2026 (separades per espais)">
+      <datalist id="tagList"></datalist>
     </div>
     <div class="form-row">
       <div class="form-label">Data</div>
       <div style="display:flex;gap:8px;align-items:center">
-        <input type="number" id="f-day" min="1" max="31" placeholder="Dia (opcional)" style="width:140px">
-        <select id="f-month" style="flex:1"></select>
-        <select id="f-year" style="width:90px"></select>
+        <input type="number" id="f-day" min="1" max="31" placeholder="Dia" aria-label="Dia (opcional)" style="width:90px">
+        <select id="f-month" aria-label="Mes" style="flex:1"></select>
+        <select id="f-year" aria-label="Any" style="width:100px"></select>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-top:4px">Deixa el dia en blanc si no vols especificar-lo</div>
     </div>
-    <div class="form-row" id="f-refund-row" style="margin-bottom:8px">
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)">
-        <input type="checkbox" id="f-refund" style="accent-color:var(--income);width:15px;height:15px">
-        <div>
-          <div style="font-size:13px;font-weight:500">↩ És una devolució</div>
-          <div style="font-size:11px;color:var(--muted)" id="f-refund-hint">Resta del total de la categoria (p. ex. un retorn d'una compra)</div>
-        </div>
-      </label>
-    </div>
-    <div class="form-row" style="margin-bottom:4px">
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2)">
-        <input type="checkbox" id="f-pending" style="accent-color:var(--muted);width:15px;height:15px">
-        <div>
-          <div style="font-size:13px;font-weight:500">No comptar als totals</div>
-          <div style="font-size:11px;color:var(--muted)">Apareix a la llista però no suma a gràfiques ni resums</div>
-        </div>
-      </label>
-    </div>
+    <details class="more-opts" id="f-more">
+      <summary>Més opcions</summary>
+      <div class="form-row" id="f-refund-row" style="margin:10px 0 8px">
+        <label class="check-card">
+          <input type="checkbox" id="f-refund" style="accent-color:var(--income)">
+          <div>
+            <div style="font-size:14px;font-weight:500">↩ És una devolució</div>
+            <div style="font-size:12px;color:var(--muted)" id="f-refund-hint">Resta del total de la categoria (p. ex. un retorn d'una compra)</div>
+          </div>
+        </label>
+      </div>
+      <div class="form-row" style="margin-bottom:4px">
+        <label class="check-card">
+          <input type="checkbox" id="f-pending">
+          <div>
+            <div style="font-size:14px;font-weight:500">No comptar als totals</div>
+            <div style="font-size:12px;color:var(--muted)">Apareix a la llista però no suma a gràfiques ni resums</div>
+          </div>
+        </label>
+      </div>
+    </details>
     <div class="form-actions">
       <button class="btn danger" id="f-delete" style="margin-right:auto;display:none" onclick="deleteFromModal()">Esborrar</button>
       <button class="btn ghost" onclick="closeModal('expenseModal')">Cancel·lar</button>
+      <button class="btn ghost" id="f-save-more" onclick="saveExpense(true)">Desar i una altra</button>
       <button class="btn" onclick="saveExpense()">Guardar</button>
     </div>
   </div>
@@ -969,6 +1017,31 @@
     <div class="form-actions">
       <button class="btn ghost" onclick="closeModal('catModal')">Cancel·lar</button>
       <button class="btn" onclick="saveCat()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAG DETAIL -->
+<div class="modal-bg" id="tagModal">
+  <div class="modal" style="width:560px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <span class="tag-badge" aria-hidden="true">#</span>
+      <div style="flex:1;min-width:0">
+        <h3 id="tg-title" style="margin:0"></h3>
+        <div id="tg-sub" style="font-size:13px;color:var(--muted)"></div>
+      </div>
+      <button class="icon-btn" onclick="closeModal('tagModal')" aria-label="Tancar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="cv-stats" id="tg-stats"></div>
+    <section class="panel" id="tg-cats-wrap" style="margin-bottom:14px">
+      <h4 class="panel-title">Per categoria</h4>
+      <div class="cat-bars" id="tg-cats"></div>
+    </section>
+    <h4 class="panel-title">Moviments</h4>
+    <div class="day-card" id="tg-items" style="margin-bottom:14px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" style="flex:1" onclick="renameTag()">Reanomenar</button>
+      <button class="btn danger" style="flex:1" onclick="removeTagEverywhere()">Treure l'etiqueta</button>
     </div>
   </div>
 </div>
@@ -1341,9 +1414,9 @@ function expenseRow(rec) {
 
 // Re-render the month view + whichever tab is visible
 // Views. "anual" shows the year summary AND the charts (one "L'any" screen inside Resum).
-const TABS = ['mes','cercar','anual','grafics','analisi','historic','categories','merchants','more'];
-const RESUM_VIEWS = ['anual','analisi','historic'];
-const NAV_GROUP = { mes:'mes', cercar:'cercar', anual:'resum', grafics:'resum', analisi:'resum', historic:'resum', categories:'categories', merchants:'merchants', more:'more' };
+const TABS = ['mes','cercar','anual','grafics','analisi','historic','tags','categories','merchants','more'];
+const RESUM_VIEWS = ['anual','analisi','historic','tags'];
+const NAV_GROUP = { mes:'mes', cercar:'cercar', anual:'resum', grafics:'resum', analisi:'resum', historic:'resum', tags:'resum', categories:'categories', merchants:'merchants', more:'more' };
 let _resumView = 'anual';
 function activeTab() {
   return TABS.find(t => document.getElementById('tab-' + t)?.classList.contains('visible')) || 'mes';
@@ -1362,6 +1435,8 @@ function refreshViews() {
   else if (tab === 'analisi') { initAnalysisSelectors(true); renderAnalysis(); }
   else if (tab === 'historic') renderHistoric();
   else if (tab === 'cercar') { initSearchFilters(); renderSearch(); }
+  else if (tab === 'tags') renderTags();
+  if (document.getElementById('tagModal')?.classList.contains('open') && _tagOpen) openTagView(_tagOpen);
   if (document.getElementById('categoryModal')?.classList.contains('open') && _cvCat) openCategoryView(_cvCat);
 }
 
@@ -2226,6 +2301,7 @@ function renderCards() {
 
   const ICON_TREND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/></svg>';
   const ICON_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+  const ICON_CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
   const avg = avgMonthlyExpense(state.year, state.month);
   const forecast = monthForecast(state.year, state.month);
   const vsAvg = v => {
@@ -2240,6 +2316,15 @@ function renderCards() {
     if (avg) lines.push(`<div>${ICON_TREND}<span>La previsió està ${vsAvg(forecast)}</span></div>`);
   } else if (totalExp > 0 && avg && !isCurrentMonth(state.year, state.month)) {
     lines.push(`<div>${ICON_TREND}<span>Despeses ${vsAvg(totalExp)}</span></div>`);
+  }
+  // Same month last year (fairer for seasonal bills: gas, light...)
+  const ly = calcMonth(state.year - 1, state.month).totalExp;
+  const base = forecast !== null ? forecast : (isCurrentMonth(state.year, state.month) ? null : totalExp);
+  if (ly > 0 && base > 0) {
+    const p = Math.round((base - ly) / ly * 100);
+    const what = forecast !== null ? 'La previsió' : 'Despeses';
+    const txt = Math.abs(p) < 3 ? 'semblant a' : `<b>${Math.abs(p)}% ${p > 0 ? 'més' : 'menys'}</b> que`;
+    lines.push(`<div>${ICON_CAL}<span>${what}: ${txt} ${MONTHS[state.month].toLowerCase()} de ${state.year - 1} (${fmtE(ly)})</span></div>`);
   }
   document.getElementById('c-insights').innerHTML = lines.join('');
 }
@@ -2280,12 +2365,13 @@ function renderTable() {
     const title = d ? `${WEEKDAYS[new Date(state.year, state.month, d).getDay()]} ${d}` : 'Sense dia';
     return `<h3 class="day-title">${title}</h3><div class="day-card">` + items.map(e => {
       const cat = getCat(e.cat);
-      const sameAsCat = !e.notes || e.notes.trim().toLowerCase() === String(cat.name).toLowerCase();
-      const main = sameAsCat ? cat.name : e.notes;
+      const plain = stripTags(e.notes);
+      const sameAsCat = !plain || plain.toLowerCase() === String(cat.name).toLowerCase();
+      const main = sameAsCat ? cat.name : plain;
       const sub = [sameAsCat ? (TYPE_LABEL[cat.type] || cat.type) : cat.name, e.refund ? 'devolució' : '', e.pending ? 'no compta' : ''].filter(Boolean).join(' · ');
       return `<button type="button" class="tx ${e.pending ? 'is-pending' : ''}" data-id="${Number(e.id)}" onclick="editExpense(${Number(e.id)})">
         ${catIconHtml(e.cat)}
-        <span class="tx-main"><span class="tx-title">${esc(main)}</span><span class="tx-sub">${esc(sub)}</span></span>
+        <span class="tx-main"><span class="tx-title">${esc(main)}</span><span class="tx-sub">${esc(sub)}${tagsHtml(e.notes)}</span></span>
         <span class="tx-amt">${amountHtml(e)}</span>
       </button>`;
     }).join('') + `</div>`;
@@ -2319,6 +2405,37 @@ async function deleteWithUndo(id) {
     else showToast(_lastWriteWasDup ? 'Ja existeix un apunt idèntic' : "No s'ha pogut recuperar", 'error');
   });
   return true;
+}
+
+// End-of-year forecast for the current year: real months + this month's forecast +
+// each remaining month as the same month last year (keeps bonuses and seasonal bills), else the 12-month average.
+function yearForecast(y) {
+  const now = new Date();
+  if (y !== now.getFullYear()) return null;
+  const cm = now.getMonth();
+  const avg = { inc: [], exp: [] };
+  for (let k = 1; k <= 12; k++) {
+    const d = new Date(y, cm - k, 1), c = calcMonth(d.getFullYear(), d.getMonth());
+    if (c.nomina > 0) avg.inc.push(c.nomina);
+    if (c.totalExp > 0) avg.exp.push(c.totalExp);
+  }
+  const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+  const avgInc = mean(avg.inc), avgExp = mean(avg.exp);
+  if (!avg.exp.length && !calcMonth(y, cm).totalExp) return null;
+  let inc = 0, exp = 0, incSoFar = 0, expSoFar = 0;
+  for (let m = 0; m < cm; m++) { const c = calcMonth(y, m); inc += c.nomina; exp += c.totalExp; }
+  incSoFar = inc; expSoFar = exp;
+  const c = calcMonth(y, cm), f = monthForecast(y, cm);
+  incSoFar += c.nomina; expSoFar += c.totalExp;
+  const ly = calcMonth(y - 1, cm);
+  inc += c.nomina > 0 ? c.nomina : (ly.nomina || avgInc);
+  exp += f !== null ? f : Math.max(c.totalExp, ly.totalExp || avgExp);
+  for (let m = cm + 1; m < 12; m++) {
+    const l = calcMonth(y - 1, m);
+    inc += l.nomina > 0 ? l.nomina : avgInc;
+    exp += l.totalExp > 0 ? l.totalExp : avgExp;
+  }
+  return { inc, exp, save: inc - exp, saveSoFar: incSoFar - expSoFar, monthsLeft: 11 - cm };
 }
 
 function renderAnnual() {
@@ -2385,7 +2502,18 @@ function renderAnnual() {
       </button>`).join('')}</div>
   </div>`;
 
-  document.getElementById('annualSummary').innerHTML = kpiHtml;
+  const yf = yearForecast(yr);
+  const fcHtml = yf ? `<section class="panel forecast-panel" aria-label="Previsió de final d'any">
+    <div class="label" style="font-size:13px;color:var(--muted)">Previsió a 31 de desembre</div>
+    <div class="big" style="color:${yf.save >= 0 ? 'var(--text)' : 'var(--danger)'}">${fmtE(yf.save)} <span style="font-family:var(--font);font-size:14px;font-weight:500;color:var(--muted)">d'estalvi${yf.inc > 0 ? ` · ${Math.round(yf.save / yf.inc * 100)}% dels ingressos` : ''}</span></div>
+    <div class="forecast-grid">
+      <div><div class="label">Estalvi fins ara</div><div class="v">${fmtE(yf.saveSoFar)}</div></div>
+      <div><div class="label">Ingressos previstos</div><div class="v" style="color:var(--income)">${fmtE(yf.inc)}</div></div>
+      <div><div class="label">Despeses previstes</div><div class="v">${fmtE(yf.exp)}</div></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted)">${yf.monthsLeft ? `${yf.monthsLeft === 1 ? 'El mes que queda es calcula' : 'Els ' + yf.monthsLeft + ' mesos que queden es calculen'} amb el mateix mes de l'any passat (o la teva mitjana si no n'hi ha), i aquest mes amb la seva previsió.` : 'Aquest mes es calcula amb la seva previsió.'}</p>
+  </section>` : '';
+  document.getElementById('annualSummary').innerHTML = kpiHtml + fcHtml;
   document.getElementById('annualCatBreakdown').innerHTML = sortedCats.length ? barsHtml : '';
 
   // Build rows: categories that appear + summary
@@ -2759,6 +2887,132 @@ async function moveCat(idx, dir) {
   [categories[idx], categories[to]] = [categories[to], categories[idx]];
   await saveCategoryOrder();
   refreshViews();
+}
+
+// ============================================================
+// TAGS
+// ============================================================
+function tagStats() {
+  const map = {};
+  allExpenses().forEach(e => getTags(e.notes).forEach(t => {
+    const s = map[t] = map[t] || { tag: t, n: 0, exp: 0, inc: 0, min: null, max: null, cats: {} };
+    s.n++;
+    if (!e.pending) {
+      if (getCat(e.cat).type === 'ingressos') s.inc += val(e);
+      else { s.exp += val(e); s.cats[e.cat] = (s.cats[e.cat] || 0) + val(e); }
+    }
+    const k = e.year * 12 + e.month;
+    if (s.min === null || k < s.min) s.min = k;
+    if (s.max === null || k > s.max) s.max = k;
+  }));
+  return Object.values(map).sort((a, b) => b.max - a.max || b.exp - a.exp);
+}
+function periodLabel(min, max) {
+  const f = k => `${MONTHS[k % 12].slice(0, 3).toLowerCase()} ${Math.floor(k / 12)}`;
+  return min === max ? f(min) : `${f(min)} – ${f(max)}`;
+}
+function renderTags() {
+  const el = document.getElementById('tagsList');
+  if (!el) return;
+  const stats = tagStats();
+  el.innerHTML = stats.length ? stats.map(s => `
+    <button type="button" class="tag-row" onclick="openTagView('${jsq(s.tag)}')">
+      <span class="tag-badge" aria-hidden="true">#</span>
+      <span class="tx-main"><span class="tx-title">${esc(s.tag)}</span><span class="tx-sub">${s.n} ${s.n === 1 ? 'moviment' : 'moviments'} · ${periodLabel(s.min, s.max)}</span></span>
+      <span class="tx-amt">${fmtE(s.exp)}</span>
+    </button>`).join('')
+    : '<div class="empty-state">Encara no tens cap etiqueta.<br>Escriu-ne una al camp «Etiquetes» en afegir un moviment.</div>';
+}
+
+let _tagOpen = null;
+function openTagView(tag) {
+  _tagOpen = tag;
+  const s = tagStats().find(x => x.tag === tag);
+  if (!s) { closeModal('tagModal'); renderTags(); return; }
+  const items = allExpenses().filter(e => getTags(e.notes).includes(tag))
+    .sort((a, b) => (b.year - a.year) || (b.month - a.month) || ((b.day || 0) - (a.day || 0)));
+  document.getElementById('tg-title').textContent = '#' + tag;
+  document.getElementById('tg-sub').textContent = `${s.n} ${s.n === 1 ? 'moviment' : 'moviments'} · ${periodLabel(s.min, s.max)}`;
+  document.getElementById('tg-stats').innerHTML = `
+    <div><div class="label">Despeses</div><div class="v">${fmtE(s.exp)}</div></div>
+    ${s.inc > 0 ? `<div><div class="label">Ingressos</div><div class="v" style="color:var(--income)">${fmtE(s.inc)}</div></div>`
+                : `<div><div class="label">Període</div><div class="v">${periodLabel(s.min, s.max)}</div></div>`}
+    <div><div class="label">Moviments</div><div class="v">${s.n}</div></div>`;
+  const cats = Object.entries(s.cats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  document.getElementById('tg-cats-wrap').style.display = cats.length ? '' : 'none';
+  document.getElementById('tg-cats').innerHTML = cats.map(([cid, v]) => `
+    <div class="cat-bar" style="display:flex;align-items:center;gap:12px;cursor:default">
+      ${catIconHtml(cid, 'sm')}
+      <span style="flex:1;min-width:0;display:block">
+        <span class="cat-bar-top"><span>${esc(getCat(cid).name)}</span><span><b>${fmtE(v)}</b> <span class="muted">${s.exp > 0 ? Math.round(v / s.exp * 100) : 0}%</span></span></span>
+        <span class="cat-bar-track" style="display:block;height:6px"><span class="cat-bar-fill" style="display:block;height:6px;width:${(v / cats[0][1] * 100).toFixed(1)}%;background:${catStyle(cid).color}"></span></span>
+      </span>
+    </div>`).join('');
+  document.getElementById('tg-items').innerHTML = items.map(e => {
+    const cat = getCat(e.cat), plain = stripTags(e.notes);
+    return `<button type="button" class="tx" onclick="closeModal('tagModal');editExpense(${Number(e.id)})">
+      ${catIconHtml(e.cat)}
+      <span class="tx-main"><span class="tx-title">${esc(plain || cat.name)}</span><span class="tx-sub">${e.day ? e.day + ' ' : ''}${MONTHS[e.month].toLowerCase()} ${e.year} · ${esc(cat.name)}</span></span>
+      <span class="tx-amt">${amountHtml(e)}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('tagModal').classList.add('open');
+}
+
+// Rewrite the notes of every entry that carries `tag` (rename or remove), one update at a time
+async function rewriteTag(tag, newTag) {
+  if (!canWrite()) return 0;
+  const items = allExpenses().filter(e => getTags(e.notes).includes(tag));
+  let n = 0;
+  for (const e of items) {
+    const tags = getTags(e.notes).filter(t => t !== tag);
+    if (newTag) tags.push(newTag);
+    const ok = await updateExpense(e.id, { ...e, notes: withTags(e.notes, tags) });
+    if (!ok) { showToast(`Error després de ${n} moviments`, 'error'); break; }
+    n++;
+  }
+  refreshViews();
+  return n;
+}
+async function renameTag() {
+  const tag = _tagOpen;
+  const v = prompt(`Nou nom per a #${tag}:`, tag);
+  if (v === null) return;
+  const nt = parseTagInput(v)[0];
+  if (!nt) { showToast("Nom d'etiqueta no vàlid (lletres, números, - o _)", 'error'); return; }
+  if (nt === tag) return;
+  const n = await rewriteTag(tag, nt);
+  showToast(`Etiqueta reanomenada a ${n} moviments`);
+  openTagView(nt);
+}
+async function removeTagEverywhere() {
+  const tag = _tagOpen;
+  const n0 = allExpenses().filter(e => getTags(e.notes).includes(tag)).length;
+  if (!confirm(`Treure #${tag} de ${n0} moviments? Els moviments no s'esborren.`)) return;
+  const n = await rewriteTag(tag, null);
+  closeModal('tagModal');
+  showToast(`Etiqueta treta de ${n} moviments`);
+}
+
+// Add a tag to every search result (e.g. all the expenses of a trip)
+async function tagSearchResults() {
+  const list = searchResults();
+  if (!list.length) { showToast('Cap resultat per etiquetar', 'error'); return; }
+  if (!canWrite()) return;
+  const v = prompt(`Etiqueta per als ${list.length} resultats:`);
+  if (v === null) return;
+  const tag = parseTagInput(v)[0];
+  if (!tag) { showToast("Nom d'etiqueta no vàlid (lletres, números, - o _)", 'error'); return; }
+  const todo = list.filter(e => !getTags(e.notes).includes(tag));
+  if (!todo.length) { showToast(`Ja tenen #${tag}`); return; }
+  if (!confirm(`Afegir #${tag} a ${todo.length} moviments?`)) return;
+  let n = 0;
+  for (const e of todo) {
+    if (!(await updateExpense(e.id, { ...e, notes: withTags(e.notes, [...getTags(e.notes), tag]) }))) { showToast(`Error després de ${n} moviments`, 'error'); break; }
+    n++;
+  }
+  refreshViews();
+  showToast(`#${tag} afegida a ${n} moviments`);
 }
 
 // ============================================================
@@ -3364,6 +3618,7 @@ function showTab(tab) {
   else if (tab === 'merchants') renderMerchants();
   else if (tab === 'analisi') { initAnalysisSelectors(true); renderAnalysis(); }
   else if (tab === 'historic') renderHistoric();
+  else if (tab === 'tags') renderTags();
   else if (tab === 'cercar') {
     initSearchFilters(); renderSearch();
     if (matchMedia('(min-width: 900px)').matches) setTimeout(() => document.getElementById('s-text')?.focus(), 50);
@@ -3412,13 +3667,16 @@ function openAddModal(prefill) {
   populateExpenseForm();
   const pre = prefill && typeof prefill === 'object' && prefill.cat ? prefill : null;
   setSign(pre && getCat(pre.cat).type === 'ingressos' ? 1 : -1);
+  if (!pre) { const top = topCategories(-1)[0]; if (top) pickCat(top.id); }
   if (pre) {
     document.getElementById('f-cat').value = pre.cat;
-    if (pre.amount) document.getElementById('f-amount').value = pre.amount;
+    if (pre.amount) document.getElementById('f-amount').value = String(pre.amount).replace('.', ',');
+    renderCatChips();
   }
   if (isCurrentMonth(state.year, state.month)) document.getElementById('f-day').value = new Date().getDate();
   document.getElementById('expenseModal').classList.add('open');
-  setTimeout(() => document.getElementById('f-amount').focus(), 50);
+  // Focus the amount right away (a delayed focus could steal keystrokes from another field)
+  document.getElementById('f-amount').focus();
 }
 
 async function deleteFromModal() {
@@ -3449,18 +3707,76 @@ function editExpense(id) {
   document.getElementById('expenseModal').classList.add('open');
 }
 
+// ── Tags: stored inside the notes as #etiqueta (no schema change; works in backups, CSV and search) ──
+const TAG_RE = /(^|\s)#([\p{L}][\p{L}\p{N}_-]*)/gu;
+function getTags(notes) {
+  const out = [];
+  for (const m of String(notes || '').matchAll(TAG_RE)) out.push(m[2].toLowerCase());
+  return [...new Set(out)];
+}
+function stripTags(notes) { return String(notes || '').replace(TAG_RE, '$1').replace(/\s+/g, ' ').trim(); }
+function withTags(notes, tags) {
+  const t = [...new Set(tags)].map(x => '#' + x).join(' ');
+  return [stripTags(notes), t].filter(Boolean).join(' ');
+}
+function parseTagInput(s) {
+  return [...new Set(String(s || '').split(/[\s,]+/).map(x => x.replace(/^#/, '').toLowerCase())
+    .filter(x => /^[\p{L}][\p{L}\p{N}_-]*$/u.test(x)))];
+}
+function allTags() {
+  const set = new Set();
+  allExpenses().forEach(e => getTags(e.notes).forEach(t => set.add(t)));
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+function tagsHtml(notes) { return getTags(notes).map(t => `<span class="tag">#${esc(t)}</span>`).join(''); }
+
+// "1.234,56" / "12,5" / "12.50" -> number
+function parseAmountInput(s) {
+  let v = String(s || '').trim().replace(/[€\s]/g, '');
+  // Only plain numbers: 12 · 12,5 · 12.50 · 1.234,56 · 1234,56 (anything else is rejected)
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(v) && !/^\d+(\.\d{1,2})?$/.test(v)) return NaN;
+  if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  return parseFloat(v);
+}
+
+// Most used categories in the last 4 months, for one-tap selection
+function topCategories(sign) {
+  const since = new Date(); since.setMonth(since.getMonth() - 4);
+  const counts = {};
+  allExpenses().forEach(e => { if (new Date(e.year, e.month, e.day || 15) >= since) counts[e.cat] = (counts[e.cat] || 0) + 1; });
+  return categories.filter(c => sign === 1 ? c.type === 'ingressos' : c.type !== 'ingressos')
+    .filter(c => counts[c.id] || sign === 1)
+    .sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).slice(0, 6);
+}
+function renderCatChips() {
+  const el = document.getElementById('f-chips');
+  if (!el) return;
+  const cur = document.getElementById('f-cat').value;
+  el.innerHTML = topCategories(_expenseSign).map(c =>
+    `<button type="button" class="chip ${c.id === cur ? 'on' : ''}" aria-pressed="${c.id === cur}" onclick="pickCat('${jsq(c.id)}')">${catIconHtml(c.id)}${esc(c.name)}</button>`).join('');
+}
+function pickCat(id) {
+  document.getElementById('f-cat').value = id;
+  renderCatChips();
+}
+
 function populateExpenseForm(exp) {
   const catSel = document.getElementById('f-cat');
   catSel.innerHTML = categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('') +
     '<option value="__new__" style="color:var(--accent);font-weight:600">+ Nova categoria...</option>';
   if(exp) catSel.value = exp.cat;
-  document.getElementById('f-amount').value = exp ? Math.abs(exp.amount) : '';
-  document.getElementById('f-notes').value = exp ? (exp.notes||'') : '';
+  document.getElementById('f-amount').value = exp ? String(Math.abs(exp.amount)).replace('.', ',') : '';
+  document.getElementById('f-notes').value = exp ? stripTags(exp.notes) : '';
+  document.getElementById('f-tags').value = exp ? getTags(exp.notes).join(' ') : '';
+  document.getElementById('tagList').innerHTML = allTags().map(t => `<option value="${esc(t)}"></option>`).join('');
   document.getElementById('f-day').value = exp ? (exp.day || '') : '';
   document.getElementById('f-pending').checked = exp ? !!exp.pending : false;
   const refundEl = document.getElementById('f-refund');
   refundEl.checked = exp ? !!exp.refund : false;
   refundEl.disabled = !hasRefundCol;
+  document.getElementById('f-more').open = !!(exp && (exp.refund || exp.pending));
+  document.getElementById('f-save-more').style.display = exp ? 'none' : '';
   document.getElementById('f-refund-hint').textContent = hasRefundCol
     ? "Resta del total de la categoria (p. ex. un retorn d'una compra)"
     : 'Cal executar supabase/migracio.sql per activar les devolucions';
@@ -3479,10 +3795,10 @@ let _expenseSign = -1; // -1 = despesa, +1 = ingrés
 
 function setSign(s) {
   _expenseSign = s;
-  document.getElementById('sign-neg').style.background = s === -1 ? 'var(--danger)' : 'var(--surface2)';
-  document.getElementById('sign-neg').style.color      = s === -1 ? 'white' : 'var(--muted)';
-  document.getElementById('sign-pos').style.background = s ===  1 ? 'var(--income)' : 'var(--surface2)';
-  document.getElementById('sign-pos').style.color      = s ===  1 ? 'white' : 'var(--muted)';
+  document.getElementById('sign-neg').classList.toggle('on-neg', s === -1);
+  document.getElementById('sign-pos').classList.toggle('on-pos', s === 1);
+  document.getElementById('sign-neg').setAttribute('aria-pressed', s === -1);
+  document.getElementById('sign-pos').setAttribute('aria-pressed', s === 1);
   // Expense -> only non-income categories; Income -> income categories first
   const catSel = document.getElementById('f-cat');
   const prev = catSel.value;
@@ -3495,15 +3811,18 @@ function setSign(s) {
   else if (s === 1) { const inc = categories.find(c=>c.type==='ingressos'); if(inc) catSel.value = inc.id; }
   document.getElementById('f-refund-row').style.display = s === 1 ? 'none' : '';
   if (s === 1) document.getElementById('f-refund').checked = false;
+  renderCatChips();
 }
 
 let _savingExpense = false;
-async function saveExpense() {
+// keepOpen: "Desar i una altra" (keeps category, date and sign; clears amount and notes)
+async function saveExpense(keepOpen) {
   if (_savingExpense) return; // avoid double submit
   const cat = document.getElementById('f-cat').value;
   if (cat === '__new__' || !cat) { showToast('Selecciona una categoria', 'error'); return; }
-  const amount = parseFloat(String(document.getElementById('f-amount').value).replace(',', '.'));
-  const notes = document.getElementById('f-notes').value.trim();
+  const amount = parseAmountInput(document.getElementById('f-amount').value);
+  const notesRaw = document.getElementById('f-notes').value.trim();
+  const notes = withTags(notesRaw, [...parseTagInput(document.getElementById('f-tags').value), ...getTags(notesRaw)]);
   const month = parseInt(document.getElementById('f-month').value);
   const year = parseInt(document.getElementById('f-year').value);
   const dayVal = document.getElementById('f-day').value.trim();
@@ -3540,8 +3859,16 @@ Vols afegir-la igualment?`)) return;
       return;
     }
     state.editingId = null;
-    closeModal('expenseModal');
     refreshViews();
+    if (keepOpen && !editingId) {
+      document.getElementById('f-amount').value = '';
+      document.getElementById('f-notes').value = '';
+      renderCatChips();
+      showToast('Despesa afegida. Pots afegir-ne una altra');
+      document.getElementById('f-amount').focus();
+      return;
+    }
+    closeModal('expenseModal');
     showToast(editingId ? 'Despesa actualitzada' : 'Despesa afegida');
   } finally {
     _savingExpense = false;
@@ -4582,7 +4909,7 @@ function renderSearch() {
       <td style="font-family:var(--font-num);font-size:12px;white-space:nowrap;color:var(--muted)">${e.day ? String(e.day).padStart(2,'0') + '/' : ''}${String(e.month + 1).padStart(2,'0')}/${e.year}</td>
       <td><span class="cat-badge cat-badge-link" onclick="openDetail('${jsq(e.cat)}',${e.month},${e.year})">${esc(getCat(e.cat).name)}</span>${e.pending ? '<span class="pending-badge">no compta</span>' : ''}</td>
       <td class="amount-cell" style="white-space:nowrap">${amountHtml(e)}</td>
-      <td class="notes-cell" title="${esc(e.notes)}">${esc(e.notes) || '—'}</td>
+      <td class="notes-cell" title="${esc(e.notes)}">${esc(stripTags(e.notes)) || (getTags(e.notes).length ? '' : '—')}${tagsHtml(e.notes)}</td>
       <td><div class="action-cell">
         <button class="btn ghost sm" onclick="editExpense(${Number(e.id)})">Edita</button>
         <button class="btn danger sm" onclick="deleteExpenseFromTable(${Number(e.id)})">Del</button>
