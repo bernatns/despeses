@@ -448,7 +448,11 @@
 
   /* transaction list */
   .list-head { display:flex; align-items:center; justify-content:space-between; gap: 8px; }
-  .list-head h2 { font-size: 17px; font-weight: 700; }
+  .list-head h2 { font-size: 17px; font-weight: 700; margin-right: auto; }
+  .list-head select.list-filter { width: auto; max-width: 48%; min-height: 34px; padding: 4px 28px 4px 10px; font-size: 13px; }
+  .list-head select.list-filter.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .list-filter-info { display:flex; align-items:center; justify-content:space-between; gap: 8px; margin: 8px 2px 4px; font-size: 13px; color: var(--muted); }
+  .list-filter-info b { color: var(--text); font-family: var(--font-num); }
   .day-title { margin: 12px 2px 6px; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
   .day-title:first-child { margin-top: 0; }
   .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
@@ -589,7 +593,7 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.2</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.3</span></div>
 </aside>
 
 <div class="main-col">
@@ -648,8 +652,10 @@
     <div class="mes-col">
       <div class="list-head">
         <h2>Moviments</h2>
+        <select id="listCatFilter" class="list-filter" onchange="state.listCat = this.value; renderTable()" aria-label="Filtrar per categoria"></select>
         <button class="btn sm ghost" onclick="openAddModal()">+ Afegir</button>
       </div>
+      <div id="listFilterInfo" class="list-filter-info" style="display:none"></div>
       <div id="expenseList" aria-live="polite"></div>
     </div>
   </div>
@@ -919,7 +925,7 @@
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.2</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.3</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -1353,7 +1359,7 @@ const DEFAULT_CATS = [
 // (Historical seed data removed from the public code in v5.0 — kept privately by the user)
 
 // State
-let state = { year: new Date().getFullYear(), month: new Date().getMonth(), editingId: null, editingCatId: null, sortCol: null, sortDir: 1 };
+let state = { year: new Date().getFullYear(), month: new Date().getMonth(), editingId: null, editingCatId: null, sortCol: null, sortDir: 1, listCat: '' };
 let categories = [...DEFAULT_CATS];
 let expenses = {}; // year -> month -> [{id, cat, amount, notes}]
 
@@ -2348,12 +2354,40 @@ function renderFixedAlerts() {
 }
 
 // Month list grouped by day; tap a row to edit it
+function renderListFilter(monthData) {
+  const sel = document.getElementById('listCatFilter');
+  if (!sel) return;
+  const counts = {};
+  monthData.forEach(e => { counts[e.cat] = (counts[e.cat] || 0) + 1; });
+  const ids = categories.map(c => c.id).filter(id => counts[id]);
+  Object.keys(counts).forEach(id => { if (!ids.includes(id)) ids.push(id); }); // deleted categories
+  if (state.listCat && !ids.includes(state.listCat)) ids.push(state.listCat); // keep the choice across months
+  sel.innerHTML = `<option value="">Totes les categories</option>` +
+    ids.map(id => `<option value="${esc(id)}">${esc(getCat(id).name)} (${counts[id] || 0})</option>`).join('');
+  sel.value = state.listCat || '';
+  sel.classList.toggle('on', !!state.listCat);
+  sel.style.display = monthData.length || state.listCat ? '' : 'none';
+}
+
 function renderTable() {
   const list = document.getElementById('expenseList');
   if (!list) return;
-  const data = getMonthData(state.year, state.month);
+  const monthData = getMonthData(state.year, state.month);
+  renderListFilter(monthData);
+  const info = document.getElementById('listFilterInfo');
+  const data = state.listCat ? monthData.filter(e => e.cat === state.listCat) : monthData;
+  if (info) {
+    if (state.listCat) {
+      const total = data.filter(e => !e.pending).reduce((s, e) => s + val(e), 0);
+      info.innerHTML = `<span>${data.length} moviment${data.length === 1 ? '' : 's'} · <b>${getCat(state.listCat).type === 'ingressos' ? '+' : ''}${fmtE(total)}</b></span>
+        <button class="btn sm ghost" onclick="state.listCat = ''; renderTable()">Treure filtre</button>`;
+      info.style.display = '';
+    } else { info.style.display = 'none'; info.innerHTML = ''; }
+  }
   if (!data.length) {
-    list.innerHTML = `<div class="panel empty-state">Cap moviment aquest mes.<br><button class="btn" style="margin-top:14px" onclick="openAddModal()">+ Afegir-ne un</button></div>`;
+    list.innerHTML = state.listCat
+      ? `<div class="panel empty-state">Cap moviment de ${esc(getCat(state.listCat).name)} aquest mes.</div>`
+      : `<div class="panel empty-state">Cap moviment aquest mes.<br><button class="btn" style="margin-top:14px" onclick="openAddModal()">+ Afegir-ne un</button></div>`;
     return;
   }
   const groups = new Map();
