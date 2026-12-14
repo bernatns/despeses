@@ -589,7 +589,7 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.1</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.2</span></div>
 </aside>
 
 <div class="main-col">
@@ -919,7 +919,7 @@
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.1</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.2</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -1109,6 +1109,7 @@
 <div class="modal-bg" id="importModal">
   <div class="modal" style="width:560px;max-height:95vh">
     <h3>Importar extracte bancari</h3>
+    <div id="importLastInfo" style="display:none;margin:-4px 0 14px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:12px"></div>
 
     <!-- Format selector -->
     <div class="form-row" style="margin-bottom:10px">
@@ -1730,7 +1731,7 @@ function lsGet(key) { try { const v = localStorage.getItem(key); return v ? JSON
 function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch(e) { return false; } }
 
 // Supabase user settings (synced across devices)
-const SB_SETTINGS_KEYS = ['hist_edits','hist_brut','hist_previews','salary_calc','cat_order','hist_seed','budgets','import_rules'];
+const SB_SETTINGS_KEYS = ['hist_edits','hist_brut','hist_previews','salary_calc','cat_order','hist_seed','budgets','import_rules','last_import'];
 let _settingsCache = {};
 
 async function loadUserSettings() {
@@ -2000,7 +2001,7 @@ async function confirmBackupMerge() {
   const SETTING_NAMES = { hist_seed:'nòmines antigues', hist_edits:"edicions de l'historial", hist_brut:'brut anual', hist_previews:'previsions', salary_calc:'calculadora de sou', budgets:'pressupostos', import_rules:"regles d'importació" };
   const restoredSettings = [];
   for (const [k, v] of Object.entries(backup.settings || {})) {
-    if (!SB_SETTINGS_KEYS.includes(k) || k === 'cat_order') continue;
+    if (!SB_SETTINGS_KEYS.includes(k) || k === 'cat_order' || k === 'last_import') continue;
     const cur = sbSettingGet(k);
     let next = null;
     if (cur == null) next = v;
@@ -4199,7 +4200,56 @@ function openImportModal() {
   ySel.innerHTML = impYears.map(y => `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
   document.getElementById('importText').value = '';
   document.getElementById('import-format').value = 'auto';
+  renderLastImportInfo();
   document.getElementById('importModal').classList.add('open');
+}
+
+// ── Last imported movement (so the next extract can start where the last one ended) ──
+const dateNum = e => e.year * 10000 + e.month * 100 + (e.day || 0);
+const lastLine = e => ({ notes: e.notes || '', cat: e.cat, amount: Math.abs(e.amount), refund: !!e.refund });
+
+// After an import: keep the most recent movement date and that day's lines (merged if same day)
+async function saveLastImport(rows) {
+  if (!rows.length) return;
+  const max = Math.max(...rows.map(dateNum));
+  const top = rows.filter(r => dateNum(r) === max);
+  const prev = sbSettingGet('last_import');
+  const prevNum = prev ? dateNum(prev) : -1;
+  if (prevNum > max) { await sbSettingSet('last_import', { ...prev, at: new Date().toISOString() }); return; }
+  const lines = (prevNum === max ? prev.lines || [] : []).slice();
+  top.forEach(r => {
+    const l = lastLine(r);
+    if (!lines.some(x => x.notes === l.notes && x.cat === l.cat && Math.abs(x.amount - l.amount) < 0.005 && x.refund === l.refund)) lines.push(l);
+  });
+  await sbSettingSet('last_import', { year: top[0].year, month: top[0].month, day: top[0].day || null, lines, at: new Date().toISOString() });
+}
+
+// Before the first saved import: estimate from entries whose note is a known bank merchant
+function estimateLastImport() {
+  const imp = allExpenses().filter(e => e.notes && merchants[e.notes] && merchants[e.notes].cat !== '__skip__');
+  if (!imp.length) return null;
+  const max = Math.max(...imp.map(dateNum));
+  const top = imp.filter(e => dateNum(e) === max);
+  return { year: top[0].year, month: top[0].month, day: top[0].day || null, lines: top.map(lastLine), estimated: true };
+}
+
+function renderLastImportInfo() {
+  const el = document.getElementById('importLastInfo');
+  if (!el) return;
+  const li = sbSettingGet('last_import') || estimateLastImport();
+  if (!li) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const pad = n => String(n).padStart(2, '0');
+  const date = li.day ? `${pad(li.day)}/${pad(li.month + 1)}/${li.year}` : `${MONTHS[li.month]} ${li.year} (sense dia)`;
+  const at = li.at ? new Date(li.at) : null;
+  const atTxt = at ? ` · importat el ${pad(at.getDate())}/${pad(at.getMonth() + 1)}/${at.getFullYear()}` : (li.estimated ? ' · estimat' : '');
+  const lines = li.lines || [];
+  const shown = lines.slice(0, 5);
+  el.innerHTML = `<div style="color:var(--muted);margin-bottom:${shown.length ? '6px' : '0'}">Últim moviment importat: <b style="color:var(--text)">${esc(date)}</b>${esc(atTxt)}</div>` +
+    shown.map(l => `<div style="display:flex;justify-content:space-between;gap:10px;padding:2px 0">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stripTags(l.notes) || getCat(l.cat).name)} <span style="color:var(--muted)">· ${esc(getCat(l.cat).name)}</span></span>
+      <span style="font-family:var(--font-num);white-space:nowrap">${l.refund ? '↩ −' : ''}${fmtE(l.amount)}</span></div>`).join('') +
+    (lines.length > shown.length ? `<div style="color:var(--muted)">+${lines.length - shown.length} més aquell dia</div>` : '');
+  el.style.display = '';
 }
 
 // ── Dates ────────────────────────────────────────────────────────────────────
@@ -4617,6 +4667,7 @@ async function doConfirmImport() {
   const ins = await insertExpenseRows(toInsert.map(x => x.rec));
   const insertedRecs = new Set(ins.inserted.map(x => x.rec));
   ins.inserted.forEach(x => pushExpenseLocal(rowToExpense(x.row)));
+  await saveLastImport(ins.inserted.map(x => rowToExpense(x.row)));
   let saved = 0;
   toInsert.forEach(x => {
     if (insertedRecs.has(x.rec)) {
@@ -4772,6 +4823,7 @@ async function importDupRow() {
   if (!newId) { r._forceImport = false; showToast(_lastWriteWasDup ? 'La base de dades no permet un apunt idèntic a un que ja existeix' : 'Error en guardar', 'error'); return; }
   const existing = merchants[r.merchant];
   await putMerchant({ name: r.merchant, cat, count: (existing?.count || 0) + 1 });
+  await saveLastImport([{ year: r.year, month: r.month, day: r.day || null, cat, amount: Math.abs(r.amount), notes, refund: isRefundRow(r, cat) }]);
   refreshViews();
 
   // Mark row as imported — still clickable to review
