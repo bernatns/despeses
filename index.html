@@ -449,8 +449,17 @@
   /* transaction list */
   .list-head { display:flex; align-items:center; justify-content:space-between; gap: 8px; }
   .list-head h2 { font-size: 17px; font-weight: 700; margin-right: auto; }
-  .list-head select.list-filter { width: auto; max-width: 48%; min-height: 34px; padding: 4px 28px 4px 10px; font-size: 13px; }
-  .list-head select.list-filter.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .list-tools { display:flex; gap: 8px; margin: 10px 0 4px; }
+  .list-tools select { min-height: 36px; padding: 4px 28px 4px 10px; font-size: 13px; }
+  .list-tools select.list-filter { flex: 1; min-width: 0; }
+  .list-tools select.list-sort { width: auto; flex: 0 0 auto; }
+  .list-tools select.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .tx-warn { color: var(--orange); font-weight: 600; }
+  .note-warn { display:flex; align-items:center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; font-size: 13px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+  .note-warn span { flex: 1; }
+  .cv-chart .b { cursor: pointer; }
+  .cv-chart .b.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+  .cv-months span { cursor: pointer; }
   .list-filter-info { display:flex; align-items:center; justify-content:space-between; gap: 8px; margin: 8px 2px 4px; font-size: 13px; color: var(--muted); }
   .list-filter-info b { color: var(--text); font-family: var(--font-num); }
   .day-title { margin: 12px 2px 6px; font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -593,7 +602,7 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.3</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.4</span></div>
 </aside>
 
 <div class="main-col">
@@ -652,8 +661,14 @@
     <div class="mes-col">
       <div class="list-head">
         <h2>Moviments</h2>
-        <select id="listCatFilter" class="list-filter" onchange="state.listCat = this.value; renderTable()" aria-label="Filtrar per categoria"></select>
         <button class="btn sm ghost" onclick="openAddModal()">+ Afegir</button>
+      </div>
+      <div class="list-tools" id="listTools">
+        <select id="listCatFilter" class="list-filter" onchange="state.listCat = this.value; renderTable()" aria-label="Filtrar per categoria"></select>
+        <select id="listSort" class="list-sort" onchange="state.listSort = this.value; renderTable()" aria-label="Ordenar">
+          <option value="date">Per data</option>
+          <option value="amount">Per import</option>
+        </select>
       </div>
       <div id="listFilterInfo" class="list-filter-info" style="display:none"></div>
       <div id="expenseList" aria-live="polite"></div>
@@ -925,7 +940,7 @@
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.3</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.4</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -959,7 +974,8 @@
     </div>
     <div class="form-row">
       <label class="form-label" for="f-notes">Notes</label>
-      <input type="text" id="f-notes" placeholder="Descripció opcional..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveExpense();}">
+      <input type="text" id="f-notes" placeholder="Descripció opcional..." oninput="updateNoteWarn()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveExpense();}">
+      <div class="note-warn" id="f-note-warn" style="display:none"></div>
     </div>
     <div class="form-row">
       <label class="form-label" for="f-tags">Etiquetes</label>
@@ -1072,6 +1088,14 @@
       <div class="cv-chart" id="cv-chart" role="img"></div>
       <div class="cv-months" id="cv-months"></div>
       <p id="cv-note" style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45"></p>
+    </section>
+    <section style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px">
+        <h4 class="panel-title" id="cv-month-title" style="margin:0"></h4>
+        <span id="cv-month-total" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div id="cv-month-list"></div>
+      <p style="font-size:12px;color:var(--muted);margin:6px 2px 0">Toca una barra per veure els moviments d'aquell mes.</p>
     </section>
     <section class="panel" id="cv-top-wrap" style="margin-bottom:14px">
       <h4 class="panel-title">On gastes més</h4>
@@ -1359,7 +1383,7 @@ const DEFAULT_CATS = [
 // (Historical seed data removed from the public code in v5.0 — kept privately by the user)
 
 // State
-let state = { year: new Date().getFullYear(), month: new Date().getMonth(), editingId: null, editingCatId: null, sortCol: null, sortDir: 1, listCat: '' };
+let state = { year: new Date().getFullYear(), month: new Date().getMonth(), editingId: null, editingCatId: null, sortCol: null, sortDir: 1, listCat: '', listSort: 'date' };
 let categories = [...DEFAULT_CATS];
 let expenses = {}; // year -> month -> [{id, cat, amount, notes}]
 
@@ -1444,7 +1468,7 @@ function refreshViews() {
   else if (tab === 'cercar') { initSearchFilters(); renderSearch(); }
   else if (tab === 'tags') renderTags();
   if (document.getElementById('tagModal')?.classList.contains('open') && _tagOpen) openTagView(_tagOpen);
-  if (document.getElementById('categoryModal')?.classList.contains('open') && _cvCat) openCategoryView(_cvCat);
+  if (document.getElementById('categoryModal')?.classList.contains('open') && _cvCat) openCategoryView(_cvCat, true);
 }
 
 // ============================================================
@@ -2366,7 +2390,10 @@ function renderListFilter(monthData) {
     ids.map(id => `<option value="${esc(id)}">${esc(getCat(id).name)} (${counts[id] || 0})</option>`).join('');
   sel.value = state.listCat || '';
   sel.classList.toggle('on', !!state.listCat);
-  sel.style.display = monthData.length || state.listCat ? '' : 'none';
+  const tools = document.getElementById('listTools');
+  if (tools) tools.style.display = monthData.length || state.listCat ? '' : 'none';
+  const sortSel = document.getElementById('listSort');
+  if (sortSel) { sortSel.value = state.listSort; sortSel.classList.toggle('on', state.listSort !== 'date'); }
 }
 
 function renderTable() {
@@ -2390,27 +2417,46 @@ function renderTable() {
       : `<div class="panel empty-state">Cap moviment aquest mes.<br><button class="btn" style="margin-top:14px" onclick="openAddModal()">+ Afegir-ne un</button></div>`;
     return;
   }
+  const byAmount = (a, b) => Math.abs(b.amount) - Math.abs(a.amount);
+  if (state.listSort === 'amount') {
+    // Expenses biggest first; income (nòmina...) after them so it doesn't hide the expenses
+    const isInc = e => getCat(e.cat).type === 'ingressos';
+    list.innerHTML = `<div class="day-card">` + [...data].sort((a, b) => isInc(a) - isInc(b) || byAmount(a, b))
+      .map(e => txRowHtml(e, { showDate: true })).join('') + `</div>`;
+    return;
+  }
   const groups = new Map();
   data.forEach(e => { const k = e.day || 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
   const days = [...groups.keys()].sort((a, b) => (b || -1) - (a || -1));
-  const TYPE_LABEL = { fixa: 'Fixa', variable: 'Variable', ingressos: 'Ingrés' };
   list.innerHTML = days.map(d => {
     const items = groups.get(d).sort((a, b) =>
-      (getCat(b.cat).type === 'ingressos') - (getCat(a.cat).type === 'ingressos') || Math.abs(b.amount) - Math.abs(a.amount));
+      (getCat(b.cat).type === 'ingressos') - (getCat(a.cat).type === 'ingressos') || byAmount(a, b));
     const title = d ? `${WEEKDAYS[new Date(state.year, state.month, d).getDay()]} ${d}` : 'Sense dia';
-    return `<h3 class="day-title">${title}</h3><div class="day-card">` + items.map(e => {
-      const cat = getCat(e.cat);
-      const plain = stripTags(e.notes);
-      const sameAsCat = !plain || plain.toLowerCase() === String(cat.name).toLowerCase();
-      const main = sameAsCat ? cat.name : plain;
-      const sub = [sameAsCat ? (TYPE_LABEL[cat.type] || cat.type) : cat.name, e.refund ? 'devolució' : '', e.pending ? 'no compta' : ''].filter(Boolean).join(' · ');
-      return `<button type="button" class="tx ${e.pending ? 'is-pending' : ''}" data-id="${Number(e.id)}" onclick="editExpense(${Number(e.id)})">
+    return `<h3 class="day-title">${title}</h3><div class="day-card">` + items.map(e => txRowHtml(e)).join('') + `</div>`;
+  }).join('');
+}
+
+// One movement row (month list, category view). opts.showDate adds "29 nov" to the subtitle;
+// opts.onclick overrides the default (edit).
+const MONTHS_ABBR = ['gen','feb','març','abr','maig','juny','jul','ag','set','oct','nov','des'];
+function txRowHtml(e, opts = {}) {
+  const TYPE_LABEL = { fixa: 'Fixa', variable: 'Variable', ingressos: 'Ingrés' };
+  const cat = getCat(e.cat);
+  const plain = stripTags(e.notes);
+  const sameAsCat = !plain || plain.toLowerCase() === String(cat.name).toLowerCase();
+  const main = sameAsCat ? cat.name : plain;
+  const other = noteCatMismatch(e.notes, e.cat);
+  const catTxt = other
+    ? `<span class="tx-warn" title="La nota és el nom d'una altra categoria (${esc(other.name)})">⚠ ${esc(cat.name)}</span>`
+    : esc(sameAsCat ? (TYPE_LABEL[cat.type] || cat.type) : cat.name);
+  const date = opts.showDate ? (e.day ? `${e.day} ${MONTHS_ABBR[e.month]}` : 'sense dia') : '';
+  const rest = [date, e.refund ? 'devolució' : '', e.pending ? 'no compta' : ''].filter(Boolean).map(esc);
+  const sub = [opts.showDate ? null : catTxt, ...rest, opts.showDate ? catTxt : null].filter(Boolean).join(' · ');
+  return `<button type="button" class="tx ${e.pending ? 'is-pending' : ''}" data-id="${Number(e.id)}" onclick="${opts.onclick || `editExpense(${Number(e.id)})`}">
         ${catIconHtml(e.cat)}
-        <span class="tx-main"><span class="tx-title">${esc(main)}</span><span class="tx-sub">${esc(sub)}${tagsHtml(e.notes)}</span></span>
+        <span class="tx-main"><span class="tx-title">${esc(main)}</span><span class="tx-sub">${sub}${tagsHtml(e.notes)}</span></span>
         <span class="tx-amt">${amountHtml(e)}</span>
       </button>`;
-    }).join('') + `</div>`;
-  }).join('');
 }
 
 // ── Undo (snackbar) ──────────────────────────────────────────────────────────
@@ -3054,7 +3100,9 @@ async function tagSearchResults() {
 // CATEGORY EVOLUTION (last 12 months up to the selected month)
 // ============================================================
 let _cvCat = null;
-function openCategoryView(catId) {
+let _cvMonths = [], _cvSel = 11;
+function openCategoryView(catId, keepSel) {
+  if (catId !== _cvCat || !keepSel) _cvSel = 11;
   _cvCat = catId;
   const cat = getCat(catId);
   const isIncome = cat.type === 'ingressos';
@@ -3094,11 +3142,13 @@ function openCategoryView(catId) {
     months.map((x, i) => {
       const over = budget && x.v > budget;
       const bg = over ? 'var(--danger)' : i === 11 ? color : color + '66';
-      return `<div class="b" style="height:${Math.max(2, x.v / max * H).toFixed(0)}px;background:${bg}" title="${MONTHS[x.m]} ${x.y}: ${fmtE(x.v)}"></div>`;
+      return `<div class="b${i === _cvSel ? ' sel' : ''}" role="button" tabindex="0" onclick="cvSelectMonth(${i})" onkeydown="if(event.key==='Enter')cvSelectMonth(${i})" style="height:${Math.max(2, x.v / max * H).toFixed(0)}px;background:${bg}" title="${MONTHS[x.m]} ${x.y}: ${fmtE(x.v)}"></div>`;
     }).join('');
   document.getElementById('cv-chart').setAttribute('aria-label', months.map(x => `${MONTHS[x.m]} ${fmtE(x.v)}`).join(', '));
   document.getElementById('cv-months').innerHTML = months.map((x, i) =>
-    `<span style="${i === 11 ? 'font-weight:700;color:var(--text)' : ''}">${MONTHS[x.m][0]}</span>`).join('');
+    `<span onclick="cvSelectMonth(${i})" style="${i === _cvSel ? 'font-weight:700;color:var(--text)' : ''}">${MONTHS[x.m][0]}</span>`).join('');
+  _cvMonths = months;
+  renderCvMonthList();
   document.getElementById('cv-legend').innerHTML = budget ? '<span style="display:inline-block;width:14px;border-top:2px dashed var(--text);vertical-align:middle;margin-right:4px"></span>pressupost' : '';
 
   const notes = [];
@@ -3130,6 +3180,25 @@ function openCategoryView(catId) {
   document.getElementById('categoryModal').classList.add('open');
 }
 
+function cvSelectMonth(i) {
+  _cvSel = i;
+  document.querySelectorAll('#cv-chart .b').forEach((b, k) => b.classList.toggle('sel', k === i));
+  document.querySelectorAll('#cv-months span').forEach((sp, k) => sp.style.cssText = k === i ? 'font-weight:700;color:var(--text)' : '');
+  renderCvMonthList();
+}
+// Movements of the selected month for this category, biggest first (pending ones included, greyed)
+function renderCvMonthList() {
+  const x = _cvMonths[_cvSel];
+  if (!x) return;
+  const items = getMonthData(x.y, x.m).filter(e => e.cat === _cvCat)
+    .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+  document.getElementById('cv-month-title').textContent = `${MONTHS[x.m]} ${x.y}`;
+  document.getElementById('cv-month-total').textContent = items.length ? `${items.length} moviment${items.length === 1 ? '' : 's'} · ${fmtE(x.v)}` : '';
+  document.getElementById('cv-month-list').innerHTML = items.length
+    ? `<div class="day-card">` + items.map(e => txRowHtml(e, { showDate: true, onclick: `closeModal('categoryModal');editExpense(${Number(e.id)})` })).join('') + `</div>`
+    : `<div class="panel empty-state" style="padding:18px">Cap moviment aquest mes.</div>`;
+}
+
 async function cvChangeBudget() {
   if (!_cvCat || !canWrite()) return;
   const cur = getBudgets()[_cvCat];
@@ -3137,7 +3206,7 @@ async function cvChangeBudget() {
   if (v === null) return;
   await setBudget(_cvCat, v.trim());
   refreshViews();
-  openCategoryView(_cvCat);
+  openCategoryView(_cvCat, true);
 }
 
 function cvShowAll() {
@@ -3709,6 +3778,7 @@ function openAddModal(prefill) {
     renderCatChips();
   }
   if (isCurrentMonth(state.year, state.month)) document.getElementById('f-day').value = new Date().getDate();
+  updateNoteWarn();
   document.getElementById('expenseModal').classList.add('open');
   // Focus the amount right away (a delayed focus could steal keystrokes from another field)
   document.getElementById('f-amount').focus();
@@ -3739,6 +3809,7 @@ function editExpense(id) {
     document.getElementById('f-cat').prepend(opt);
     document.getElementById('f-cat').value = found.cat;
   }
+  updateNoteWarn();
   document.getElementById('expenseModal').classList.add('open');
 }
 
@@ -3784,7 +3855,30 @@ function topCategories(sign) {
     .filter(c => counts[c.id] || sign === 1)
     .sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).slice(0, 6);
 }
+// A note that is exactly another category's name ("Neteja" saved under "Altres") is easy to misread
+const normName = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+function noteCatMismatch(notes, catId) {
+  const n = normName(stripTags(notes));
+  if (!n) return null;
+  return categories.find(c => c.id !== catId && normName(c.name) === n) || null;
+}
+function updateNoteWarn() {
+  const el = document.getElementById('f-note-warn');
+  if (!el) return;
+  const catId = document.getElementById('f-cat').value;
+  const other = noteCatMismatch(document.getElementById('f-notes').value, catId);
+  if (!other) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.innerHTML = `<span>⚠ La nota és «${esc(other.name)}» però la categoria és <b>${esc(getCat(catId).name)}</b>.</span>
+    <button type="button" class="btn sm ghost" onclick="switchToNoteCat('${jsq(other.id)}')">Canviar a ${esc(other.name)}</button>`;
+  el.style.display = '';
+}
+function switchToNoteCat(id) {
+  setSign(getCat(id).type === 'ingressos' ? 1 : -1);
+  pickCat(id);
+}
+
 function renderCatChips() {
+  updateNoteWarn();
   const el = document.getElementById('f-chips');
   if (!el) return;
   const cur = document.getElementById('f-cat').value;
@@ -3897,7 +3991,7 @@ Vols afegir-la igualment?`)) return;
     refreshViews();
     if (keepOpen && !editingId) {
       document.getElementById('f-amount').value = '';
-      document.getElementById('f-notes').value = '';
+      document.getElementById('f-notes').value = ''; updateNoteWarn();
       renderCatChips();
       showToast('Despesa afegida. Pots afegir-ne una altra');
       document.getElementById('f-amount').focus();
