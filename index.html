@@ -602,7 +602,7 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.4</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.5</span></div>
 </aside>
 
 <div class="main-col">
@@ -940,7 +940,7 @@
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.4</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.5</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -1088,18 +1088,18 @@
       <div class="cv-chart" id="cv-chart" role="img"></div>
       <div class="cv-months" id="cv-months"></div>
       <p id="cv-note" style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45"></p>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px">Toca una barra per veure els moviments d'aquell mes.</p>
     </section>
-    <section style="margin-bottom:14px">
+    <section class="panel" id="cv-top-wrap" style="margin-bottom:14px">
+      <h4 class="panel-title">On gastes més</h4>
+      <div class="cat-bars" id="cv-top"></div>
+    </section>
+    <section id="cv-month-wrap" style="margin-bottom:14px;scroll-margin-top:12px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px">
         <h4 class="panel-title" id="cv-month-title" style="margin:0"></h4>
         <span id="cv-month-total" style="font-size:13px;color:var(--muted)"></span>
       </div>
       <div id="cv-month-list"></div>
-      <p style="font-size:12px;color:var(--muted);margin:6px 2px 0">Toca una barra per veure els moviments d'aquell mes.</p>
-    </section>
-    <section class="panel" id="cv-top-wrap" style="margin-bottom:14px">
-      <h4 class="panel-title">On gastes més</h4>
-      <div class="cat-bars" id="cv-top"></div>
     </section>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn ghost" id="cv-budget-btn" style="flex:1" onclick="cvChangeBudget()">Canviar pressupost</button>
@@ -3185,6 +3185,7 @@ function cvSelectMonth(i) {
   document.querySelectorAll('#cv-chart .b').forEach((b, k) => b.classList.toggle('sel', k === i));
   document.querySelectorAll('#cv-months span').forEach((sp, k) => sp.style.cssText = k === i ? 'font-weight:700;color:var(--text)' : '');
   renderCvMonthList();
+  document.getElementById('cv-month-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 // Movements of the selected month for this category, biggest first (pending ones included, greyed)
 function renderCvMonthList() {
