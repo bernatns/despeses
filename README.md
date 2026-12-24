@@ -1,4 +1,4 @@
-# despeses//
+# despeses
 
 Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Supabase.
 
@@ -16,23 +16,33 @@ Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Su
 
 ## Funcionalitats
 
+- **Sense connexió:** l'app s'obre amb les darreres dades i pots afegir moviments (i corregir els que
+  encara no s'han enviat). Es desen al dispositiu, surten com a «per enviar» i s'envien sols quan torna la
+  connexió, sense duplicar-se
+- **Pujades de preu:** avisa quan un cobrament que sempre era igual puja («Netflix ha pujat de 12,99 € a
+  15,99 €»). Mensual: els 3 cobraments anteriors iguals. Anual (categories fixes): respecte de fa un any.
+  Surt al mes del canvi i, tot l'any, a Resum › L'any
 - **Mes:** fletxes (o lliscar) per canviar de mes; resum amb estalvi, comparació amb la mitjana i
-  previsió de final de mes; avisos de pressupost i de despeses fixes que falten; moviments agrupats per
+  previsió de final de mes (el que portes + el que sols gastar a partir d'avui); avisos de pressupost i de despeses fixes que falten; moviments agrupats per
   dia (toca'ls per editar; en esborrar, «Desfer»)
-- **Resum:** l'any (resum, categories i gràfics), comparar anys i historial de nòmines
+- **Resum:** l'any (resum, categories i gràfics), comparar anys (el mateix període si un és l'any en curs)
+  i historial de nòmines
 - **Evolució d'una categoria:** 12 mesos amb el pressupost, mitjana, comparació amb l'any anterior i on
   gastes més
 - **Importació d'extractes:** cada moviment va al mes de la seva data; els comerços coneguts queden
-  plegats; selecció múltiple; regles per paraula clau («conté LIDL → Menjar+super»); detecta duplicats i
-  devolucions
+  plegats; selecció múltiple; regles per paraula clau («conté LIDL → Menjar+super»); detecta duplicats
+  (també si havies canviat la categoria) i devolucions
 - **Afegir ràpid:** import primer, botons amb les categories més usades, Intro per desar i «Desar i una altra»
 - **Etiquetes:** escriu `#etiqueta` (o al camp Etiquetes) per agrupar moviments de categories diferents
   (un viatge, una obra…); vista a Resum › Etiquetes, reanomenar/treure, i etiquetar resultats del cercador
 - **Comparacions i previsions:** el mes es compara amb la mitjana i amb el mateix mes de l'any passat;
   a Resum › L'any hi ha la previsió d'estalvi a 31 de desembre
-- Cercador de tots els apunts, exportació a CSV (Excel) i backups JSON
+- Cercador de tots els apunts (sense haver de posar accents), amb canvi de categoria de tots els resultats
+  de cop; exportació a CSV (Excel) i backups JSON
+- Diversos dispositius: les dades s'actualitzen en tornar a l'app
+- Recuperació i canvi de contrasenya (Més → Canviar contrasenya)
 - Pressupost mensual per categoria
-- Mode fosc (automàtic / clar / fosc) i funcionament sense connexió (només lectura)
+- Mode fosc (automàtic / clar / fosc)
 - Mòbil: barra de navegació inferior; escriptori: barra lateral
 
 ## Arxius
@@ -40,7 +50,7 @@ Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Su
 | Fitxer | Què és |
 | --- | --- |
 | `index.html` | Tota l'app |
-| `sw.js` | Service worker (obrir l'app sense connexió) |
+| `sw.js` | Service worker (obrir l'app sense connexió). En canviar de versió: `CACHE`, i `LIB` si canvia la llibreria de Supabase a `index.html` |
 | `manifest.webmanifest`, `icon-*.png`, `favicon-32.png` | PWA i logo |
 | `supabase/migracio.sql` | Migració i regles d'accés |
 | `test.html` | Pàgina de diagnòstic de connexió a Supabase |

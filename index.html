@@ -193,9 +193,10 @@
   textarea { resize: vertical; min-height: 60px; }
 
   /* ANNUAL VIEW */
-  .annual-grid { display: grid; grid-template-columns: 200px repeat(12,1fr); gap: 0; }
+  .annual-grid { display: grid; grid-template-columns: 200px repeat(13, minmax(max-content, 1fr)); gap: 0; min-width: max-content; }
   .ag-head { background: var(--surface2); padding: 8px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-family: var(--font-num); border: 1px solid var(--border); }
-  .ag-cell { padding: 7px 10px; font-family: var(--font-num); font-size: 12px; border: 1px solid var(--border); text-align: right; }
+  .ag-cell { white-space: nowrap; padding: 7px 10px; font-family: var(--font-num); font-size: 12px; border: 1px solid var(--border); text-align: right; }
+  .ag-total { position: sticky; right: 0; background: var(--surface2) !important; font-weight: 600; text-align: right; } /* always in view */
   .ag-label { font-family: inherit; font-size: 12px; padding: 7px 12px; border: 1px solid var(--border); }
   .ag-row-total { background: rgba(30,107,82,0.04); }
   .ag-row-total .ag-cell, .ag-row-total .ag-label { color: var(--accent); font-weight: 600; }
@@ -335,7 +336,7 @@
   .delta-neu { color:var(--muted); }
   .analysis-table { width:100%; border-collapse:collapse; font-size:13px; }
   .analysis-table th { background:var(--surface2); padding:9px 14px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); border:1px solid var(--border); white-space:nowrap; }
-  .analysis-table td { padding:9px 14px; border:1px solid var(--border); vertical-align:middle; }
+  .analysis-table td { padding:9px 14px; border:1px solid var(--border); vertical-align:middle; white-space:nowrap; }
   .analysis-table tr:hover td { background:var(--row-alt); }
   .an-new-badge { background:rgba(30,122,69,0.1); color:var(--income); font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px; }
   .an-gone-badge { background:rgba(194,65,12,0.08); color:var(--danger); font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:6px; }
@@ -346,7 +347,7 @@
   @media(max-width:900px) {
     .cards { grid-template-columns: 1fr 1fr; }
     .charts-grid { grid-template-columns: 1fr; }
-    .annual-grid { grid-template-columns: 120px repeat(12,1fr); }
+    .annual-grid { grid-template-columns: 120px repeat(13, minmax(max-content, 1fr)); }
   }
   @media(max-width:600px) {
     .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -394,6 +395,12 @@
     .main-col { padding-bottom: 24px; }
   }
 
+  /* offline / waiting to be sent */
+  .sync-bar { display:flex; align-items:center; justify-content:space-between; gap: 12px; padding: 10px 16px; font-size: 13px; line-height: 1.4; background: var(--warn-bg); color: var(--warn-text); border-bottom: 1px solid var(--warn-border); }
+  .sync-bar .btn { flex-shrink: 0; }
+  .sync-bar .btn.ghost { color: inherit; border-color: currentColor; }
+  .tx-queued { color: var(--orange); font-weight: 600; }
+
   /* views */
   .view-title { font-size: 24px; font-weight: 700; margin-bottom: 16px; }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; }
@@ -432,6 +439,8 @@
   .alert { display:flex; align-items:center; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); }
   .alert svg { width: 18px; height: 18px; flex-shrink: 0; }
   .alert .grow { flex: 1; min-width: 0; }
+  button.alert { width: 100%; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  button.alert.near svg { color: var(--orange); }
   .alert.over { background: var(--warn-bg); border-color: var(--danger); }
   .alert.over svg, .alert.over .pct { color: var(--danger); }
   .alert.near { border-color: var(--warn-border); }
@@ -522,6 +531,21 @@
     .cv-stats .v { font-size: 15px; }
   }
 
+  /* categories: each row becomes a card, so budget and edit fit on the screen */
+  @media (max-width: 700px) {
+    .cat-table, .cat-table tbody { display: block; }
+    .cat-table thead { display: none; }
+    .cat-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; padding: 12px 14px; border-top: 1px solid var(--border); }
+    .cat-table tr:first-child { border-top: none; }
+    .cat-table td { display: block; padding: 0 !important; border: none; }
+    .cat-table td:nth-child(2) { grid-row: 1; grid-column: 1 / 3; }
+    .cat-table td:nth-child(3) { grid-row: 1; grid-column: 3; justify-self: end; }
+    .cat-table td:nth-child(1) { grid-row: 2; grid-column: 1; }
+    .cat-table td:nth-child(4) { grid-row: 2; grid-column: 2; }
+    .cat-table td:nth-child(4) input { width: 100% !important; }
+    .cat-table td:nth-child(5) { grid-row: 2; grid-column: 3; }
+  }
+
   /* add/edit form (v6.1) */
   .sign-seg { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 14px; max-width: none; }
   .sign-seg button.on-neg { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
@@ -545,6 +569,9 @@
   .tag-row:first-child { border-top: none; }
   .tag-row:hover { background: var(--row-alt); }
   .tag-badge { width: 38px; height: 38px; border-radius: 11px; display:inline-flex; align-items:center; justify-content:center; background: rgba(30,107,82,0.12); color: var(--accent); font-weight: 700; font-size: 18px; flex-shrink: 0; }
+  .price-list { display:flex; flex-direction:column; gap: 4px; }
+  .price-list button { display:flex; align-items:center; gap: 12px; width: 100%; padding: 6px 0; background:none; border:none; color: var(--text); font: inherit; font-size: 14px; text-align:left; cursor:pointer; }
+  .price-list small { color: var(--muted); }
   .forecast-panel { display:flex; flex-direction:column; gap: 10px; margin-bottom: 16px; }
   .forecast-panel .big { font-family: var(--font-display); font-size: 28px; font-weight: 700; }
   .forecast-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
@@ -580,7 +607,7 @@
     <button class="btn" style="width:100%" id="login-btn" onclick="doLogin()">Entrar</button>
     <div style="margin-top:12px;text-align:center">
       <button class="btn ghost" style="width:100%;font-size:12px" onclick="doResetPassword()">He oblidat la contrasenya</button>
-      <button class="btn ghost" id="login-offline" style="width:100%;font-size:12px;margin-top:8px;display:none" onclick="openOfflineFromLogin()">⚡ Sense connexió: veure les darreres dades</button>
+      <button class="btn ghost" id="login-offline" style="width:100%;font-size:12px;margin-top:8px;display:none" onclick="openOfflineFromLogin()">⚡ Sense connexió: obrir amb les darreres dades</button>
     </div>
   </div>
 </div>
@@ -602,10 +629,11 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v6.5</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v7.0</span></div>
 </aside>
 
 <div class="main-col">
+<div class="sync-bar" id="syncBar" role="status" style="display:none"></div>
 <header class="topbar">
   <div class="brand">
     <svg class="brand-mark" width="26" height="26" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#17201B"/><rect x="28" y="34" width="64" height="12" rx="6" fill="#F2A516"/><rect x="28" y="54" width="46" height="12" rx="6" fill="#F4F5F2"/><rect x="28" y="74" width="28" height="12" rx="6" fill="#8FA399"/></svg>
@@ -653,6 +681,7 @@
       </section>
       <div id="budgetAlerts" class="alerts" style="display:none"></div>
       <div id="fixedAlerts" class="alerts" style="display:none"></div>
+      <div id="priceAlerts" class="alerts" style="display:none"></div>
       <section class="panel" id="monthBarWrap">
         <h2 class="panel-title">Per categoria <span id="monthBarTitle" class="sr-only"></span></h2>
         <div class="cat-bars" id="monthBarChart"></div>
@@ -681,6 +710,7 @@
   <div class="section-header" style="flex-wrap:wrap;gap:10px">
     <div class="section-title">Cercar apunts</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="openBulkCat()">⇄ Canviar categoria</button>
       <button class="btn ghost sm" onclick="tagSearchResults()"># Etiquetar resultats</button>
       <button class="btn ghost sm" onclick="exportSearchCsv()">⬇ CSV dels resultats</button>
     </div>
@@ -736,6 +766,9 @@
         </label>
       </div>
     </div>
+    <label id="an-ytd-row" style="display:none;margin:-6px 0 14px;font-size:13px;color:var(--muted);cursor:pointer">
+      <input type="checkbox" id="an-ytd" checked onchange="renderAnalysis()" style="vertical-align:-3px;margin-right:6px"><span id="an-ytd-label"></span>
+    </label>
     <div id="analysis-summary" class="analysis-summary"></div>
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto">
       <table class="analysis-table" id="analysis-table"></table>
@@ -841,19 +874,9 @@
 <!-- GRAFICS VIEW -->
 <div class="app" id="tab-grafics">
   <div class="charts-grid">
-    <div class="chart-card" style="display:none">
-      <div class="chart-title">Despeses per categoria (any)</div>
-      <div class="bar-chart" id="catBarChart"></div>
-    </div>
     <div class="chart-card">
-      <div class="chart-title">Evolució mensual</div>
+      <div class="chart-title">Ingressos i despeses per mes</div>
       <svg class="line-svg" id="lineSvg" viewBox="0 0 600 200"></svg>
-    </div>
-  </div>
-  <div class="charts-grid">
-    <div class="chart-card">
-      <div class="chart-title">Nòmina vs Despeses (mensual)</div>
-      <svg class="line-svg" id="lineSvg2" viewBox="0 0 600 200"></svg>
     </div>
     <div class="chart-card">
       <div class="chart-title">Estalvi acumulat</div>
@@ -904,7 +927,7 @@
   </div>
   <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Arrossega les files (o fes servir ↑ ↓) per canviar l'ordre. L'ordre afecta les taules i gràfics i es guarda al teu compte. Posa un pressupost mensual a les categories que vulguis controlar: veuràs avisos a la vista del mes.</p>
   <div class="table-wrap">
-    <table>
+    <table class="cat-table">
       <thead>
         <tr><th style="width:110px">Ordre</th><th>Nom</th><th>Tipus</th><th>Pressupost/mes</th><th>Accions</th></tr>
       </thead>
@@ -937,10 +960,11 @@
   <div class="menu-group">
     <div class="menu-group-title">Aparença i compte</div>
     <button class="menu-item" id="themeMenuItem" onclick="cycleTheme()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><span>Tema: Automàtic</span></button>
+    <button class="menu-item" onclick="openPasswordModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Canviar contrasenya</span></button>
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v6.5</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v7.0</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -1215,7 +1239,7 @@
   <div class="modal" style="width:680px;max-height:90vh">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
       <h3>Revisar despeses importades</h3>
-      <button class="btn ghost sm" onclick="closeModal('reviewModal')">✕</button>
+      <button class="btn ghost sm" onclick="requestClose('reviewModal')" aria-label="Tancar">✕</button>
     </div>
     <p style="color:var(--muted);font-size:12px;margin-bottom:16px">Assigna la categoria correcta a cada despesa. Les categories marcades amb ★ s'han recordat d'importacions anteriors. Un ingrés posat en una categoria de despesa es guarda com a devolució (↩) i resta d'aquella categoria.</p>
     <div id="reviewMonthsInfo" style="font-size:12px;font-weight:600;color:var(--accent);margin:-8px 0 12px"></div>
@@ -1244,7 +1268,7 @@
       </div>
     </div>
     <div class="form-actions" id="importActions" style="margin-top:16px">
-      <button class="btn ghost" onclick="closeModal('reviewModal')">Cancel·lar</button>
+      <button class="btn ghost" onclick="requestClose('reviewModal')">Cancel·lar</button>
       <button class="btn" id="confirmImportBtn" onclick="confirmImport()">Guardar totes</button>
     </div>
   </div>
@@ -1266,7 +1290,7 @@
       </label>
       <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;cursor:pointer">
         <input type="radio" name="resetScope" value="all" style="accent-color:var(--danger)">
-        <div><div style="font-weight:600;font-size:13px;color:var(--danger)">Tot — esborrar absolutament tot</div><div style="font-size:11px;color:var(--muted)">Categories i comerços inclosos</div></div>
+        <div><div style="font-weight:600;font-size:13px;color:var(--danger)">Tot — esborrar absolutament tot</div><div style="font-size:11px;color:var(--muted)">També categories, comerços, regles, pressupostos, nòmines, calculadora de sou i formats de banc</div></div>
       </label>
     </div>
     <div class="form-actions">
@@ -1299,6 +1323,27 @@
   </div>
 </div>
 
+<!-- PASSWORD MODAL -->
+<div class="modal-bg" id="passwordModal">
+  <form class="modal" style="width:400px" onsubmit="savePassword(event)">
+    <h3>Contrasenya nova</h3>
+    <p id="pw-info" style="font-size:13px;color:var(--muted);margin:-8px 0 14px"></p>
+    <div class="form-row">
+      <label class="form-label" for="pw-new" style="display:block">Contrasenya nova</label>
+      <input type="password" id="pw-new" autocomplete="new-password" minlength="6">
+    </div>
+    <div class="form-row">
+      <label class="form-label" for="pw-repeat" style="display:block">Repeteix-la</label>
+      <input type="password" id="pw-repeat" autocomplete="new-password">
+    </div>
+    <div class="login-error" id="pw-error" role="alert"></div>
+    <div class="form-actions">
+      <button type="button" class="btn ghost" onclick="closeModal('passwordModal')">Cancel·lar</button>
+      <button type="submit" class="btn" id="pw-save">Guardar</button>
+    </div>
+  </form>
+</div>
+
 <!-- BACKUP MERGE MODAL -->
 <div class="modal-bg" id="backupMergeModal">
   <div class="modal" style="width:600px;max-height:90vh">
@@ -1311,6 +1356,23 @@
     <div class="form-actions">
       <button class="btn ghost" onclick="closeModal('backupMergeModal')">Cancel·lar</button>
       <button class="btn" id="backupMergeConfirmBtn" onclick="confirmBackupMerge()">Combinar i restaurar</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK CATEGORY CHANGE (search results) -->
+<div class="modal-bg" id="bulkCatModal">
+  <div class="modal" style="width:420px">
+    <h3>Canviar la categoria</h3>
+    <p id="bc-info" style="font-size:13px;color:var(--muted);margin:-8px 0 14px"></p>
+    <div class="form-row">
+      <label class="form-label" for="bc-cat" style="display:block">Categoria nova</label>
+      <select id="bc-cat" onchange="updateBulkCat()"></select>
+    </div>
+    <p id="bc-count" style="font-size:13px" aria-live="polite"></p>
+    <div class="form-actions">
+      <button class="btn ghost" onclick="closeModal('bulkCatModal')">Cancel·lar</button>
+      <button class="btn" id="bc-save" onclick="applyBulkCat()">Canviar</button>
     </div>
   </div>
 </div>
@@ -1401,7 +1463,7 @@ function allExpenses() {
   return flat;
 }
 function findExpense(id) {
-  const numId = Number(id);
+  const numId = _sentIds.get(Number(id)) ?? Number(id); // a temporary id may already have its final one
   return allExpenses().find(e => Number(e.id) === numId) || null;
 }
 function removeExpenseLocal(id) {
@@ -1429,8 +1491,10 @@ function amountHtml(e) {
 // The `refund` column only exists after running supabase/migracio.sql
 let hasRefundCol = false;
 async function detectRefundColumn() {
-  const { error } = await sb.from('expenses').select('refund').limit(1);
-  hasRefundCol = !error;
+  const { error, status } = await sb.from('expenses').select('refund').limit(1);
+  // Only a clear answer changes it: a network failure must not turn refunds into expenses
+  if (!error) hasRefundCol = true;
+  else if (error.code === '42703' || status === 400) hasRefundCol = false;
 }
 // Row fields to send to Supabase for an entry
 function expenseRow(rec) {
@@ -1459,6 +1523,7 @@ function refreshViews() {
   renderTable();
   renderMonthBar();
   renderFixedAlerts();
+  renderPriceAlerts();
   const tab = activeTab();
   if (tab === 'anual') { renderAnnual(); renderCharts(); }
   else if (tab === 'categories') renderCategories();
@@ -1476,7 +1541,27 @@ function refreshViews() {
 // ============================================================
 const SUPABASE_URL = 'https://nnroezpcwjlwkqylasfb.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucm9lenBjd2psd2txeWxhc2ZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NzYxNjUsImV4cCI6MjA5NjQ1MjE2NX0.fzFNzDfpVg5we7lrNfdle036MoKKEZAE3CoTuU5AUk4';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: 'desp-auth', storage: window.localStorage } });
+const LS_AUTH = 'desp-auth';
+// Recovery/confirmation links come back with their result in the address: read it before the library clears it
+const _authHash = new URLSearchParams(location.hash.slice(1));
+
+// Writes in progress / started: a background reload is discarded if something was written meanwhile
+let _writeSeq = 0, _writing = 0;
+async function trackedFetch(url, opts = {}) {
+  const isWrite = String(url?.url || url).includes('/rest/v1/') && !/^(GET|HEAD)$/i.test(opts.method || 'GET');
+  if (!isWrite) return fetch(url, opts);
+  _writeSeq++; _writing++;
+  try { return await fetch(url, opts); } finally { _writing--; }
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, storageKey: LS_AUTH, storage: window.localStorage },
+  global: { fetch: trackedFetch }
+});
+// The request never got an answer (no connection, timeout): it may or may not have reached the database
+function isNetworkError(error, status) {
+  if (!error) return false;
+  return status === 0 || (!error.code && /failed to fetch|networkerror|load failed|abort|timeout/i.test(`${error.name || ''} ${error.message || ''}`));
+}
 
 let currentUser = null;
 
@@ -1497,6 +1582,7 @@ async function doLogin() {
   const btn   = document.getElementById('login-btn');
   const errEl = document.getElementById('login-error');
   errEl.textContent = '';
+  errEl.style.color = 'var(--danger)';
   if (!email || !pass) { errEl.textContent = 'Omple el correu i la contrasenya'; return; }
   btn.innerHTML = '<span class="login-spinner"></span>' + (isReg ? 'Creant...' : 'Entrant...');
   btn.disabled = true;
@@ -1529,65 +1615,122 @@ async function doLogin() {
     btn.innerHTML = isReg ? 'Crear compte' : 'Entrar'; btn.disabled = false;
   } catch(e) {
     errEl.style.color = 'var(--danger)';
-    errEl.textContent = e.message || 'Error desconegut';
+    errEl.textContent = authErrorText(e);
     btn.innerHTML = isReg ? 'Crear compte' : 'Entrar'; btn.disabled = false;
   }
 }
 
 async function doLogout() {
+  await syncOutbox(); // last chance to send what was added without connection
+  const n = getOutbox().length;
+  if (n && !confirm(`Tens ${n} ${n === 1 ? 'moviment que encara no s\'ha enviat' : 'moviments que encara no s\'han enviat'}. Si tanques la sessió ${n === 1 ? 'es perdrà' : 'es perdran'}.\n\nTancar la sessió igualment?`)) return;
   // Don't leave this user's data (offline copy, settings, formats) on the device
   clearLocalUserData();
+  currentUser = null; // no more snapshots from here on
   _authHandled = false;
   const wasOffline = offlineMode;
   offlineMode = false;
+  updateSyncBar();
   try { await sb.auth.signOut(wasOffline ? { scope: 'local' } : undefined); } catch(e) {}
   if (wasOffline) onAuthChange(null);
 }
 
 async function doResetPassword() {
   const email = document.getElementById('login-email').value.trim();
-  if (!email) { document.getElementById('login-error').textContent = 'Posa el teu correu primer'; return; }
-  await sb.auth.resetPasswordForEmail(email);
-  document.getElementById('login-error').style.color = 'var(--income)';
-  document.getElementById('login-error').textContent = 'Correu de recuperació enviat!';
+  const errEl = document.getElementById('login-error');
+  errEl.style.color = 'var(--danger)';
+  if (!email) { errEl.textContent = 'Posa el teu correu primer'; return; }
+  errEl.textContent = '';
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) { errEl.textContent = authErrorText(error); return; }
+  errEl.style.color = 'var(--income)';
+  errEl.textContent = 'Correu enviat! Obre l\'enllaç per posar una contrasenya nova.';
+}
+
+function authErrorText(e) {
+  const TXT = {
+    invalid_credentials: 'Correu o contrasenya incorrectes',
+    email_not_confirmed: 'Encara has de confirmar el compte: mira el correu',
+    user_already_exists: 'Ja hi ha un compte amb aquest correu',
+    email_address_invalid: 'El correu no és vàlid',
+    weak_password: 'La contrasenya és massa fàcil. Prova\'n una de més llarga',
+    same_password: 'La contrasenya nova ha de ser diferent de l\'actual',
+    reauthentication_needed: 'Per seguretat, tanca la sessió, torna a entrar i prova-ho de nou',
+    over_email_send_rate_limit: 'S\'han demanat massa correus. Espera uns minuts i torna-ho a provar',
+    over_request_rate_limit: 'Massa intents. Espera uns minuts i torna-ho a provar'
+  };
+  if (TXT[e?.code]) return TXT[e.code];
+  if (e?.name === 'AuthRetryableFetchError' || isNetworkError(e)) return 'No s\'ha pogut connectar. Comprova la connexió';
+  return e?.message || 'Error desconegut';
+}
+
+// New password: from the recovery email link, or from Més → Canviar contrasenya
+function openPasswordModal(recovery) {
+  if (!canWrite()) return;
+  document.getElementById('pw-info').textContent = recovery ? 'Has entrat amb l\'enllaç de recuperació. Posa ara la contrasenya nova.' : '';
+  ['pw-new', 'pw-repeat'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('pw-error').textContent = '';
+  document.getElementById('passwordModal').classList.add('open');
+  document.getElementById('pw-new').focus();
+}
+async function savePassword(ev) {
+  ev.preventDefault();
+  const p1 = document.getElementById('pw-new').value, p2 = document.getElementById('pw-repeat').value;
+  const errEl = document.getElementById('pw-error'), btn = document.getElementById('pw-save');
+  if (p1.length < 6) { errEl.textContent = 'Ha de tenir almenys 6 caràcters'; return; }
+  if (p1 !== p2) { errEl.textContent = 'Les dues contrasenyes no coincideixen'; return; }
+  errEl.textContent = '';
+  btn.disabled = true;
+  try {
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) { errEl.textContent = authErrorText(error); return; }
+    closeModal('passwordModal');
+    showToast('Contrasenya canviada');
+  } finally { btn.disabled = false; }
 }
 
 // ── Data layer (Supabase) ─────────────────────────────────────────────────────
-async function loadAll() {
-  if (!currentUser) return;
-  const uid = currentUser.id;
+// Loads everything in parallel and only then replaces the data in memory, so a failure (or a change
+// made meanwhile, in background reloads) never leaves half-loaded data. Returns true if applied.
+async function loadAll({ background } = {}) {
+  if (!currentUser) return false;
+  const uid = currentUser.id, seq = _writeSeq;
+  const [catRes, merch, allExps, fmtRes, setRes] = await Promise.all([
+    sb.from('categories').select('*').eq('user_id', uid),
+    fetchAllRows('merchants', uid, 'merchant_name'),
+    fetchAllRows('expenses', uid, 'id'), // paginated & ordered (without ORDER BY pages can overlap or skip rows)
+    sb.from('bank_formats').select('*').eq('user_id', uid),
+    sb.from('user_settings').select('key,value').eq('user_id', uid),
+    detectRefundColumn()
+  ]);
+  if (catRes.error) throw new Error('categories: ' + catRes.error.message + ' (codi: ' + catRes.error.code + ')');
+  if (fmtRes.error) throw new Error('bank_formats: ' + fmtRes.error.message);
+  if (setRes.error && isNetworkError(setRes.error, setRes.status)) throw new Error('user_settings: ' + setRes.error.message);
+  const cats = catRes.data || [];
+  if (currentUser?.id !== uid) return false;
+  if (background && (_writeSeq !== seq || !cats.length)) return false;
 
-  // Test connection first
-  const { data: testData, error: testErr } = await sb.from('categories').select('count').limit(1);
-  if (testErr) throw new Error('Connexió fallida: ' + testErr.message + ' (codi: ' + testErr.code + ')');
-
-  // Categories
-  const { data: cats, error: catsErr } = await sb.from('categories').select('*').eq('user_id', uid);
-  if (catsErr) throw new Error('categories: ' + catsErr.message + ' (codi: ' + catsErr.code + ')');
-  if (cats && cats.length) {
+  if (cats.length) {
     categories = cats.map(r => ({ id: r.cat_id, name: r.name, type: r.type }));
   } else {
-    categories = [...DEFAULT_CATS];
     const { error: upsertErr } = await sb.from('categories').upsert(
-      categories.map(c => ({ user_id: uid, cat_id: c.id, name: c.name, type: c.type }))
+      DEFAULT_CATS.map(c => ({ user_id: uid, cat_id: c.id, name: c.name, type: c.type }))
     );
     if (upsertErr) throw new Error('categories upsert: ' + upsertErr.message);
+    categories = [...DEFAULT_CATS];
   }
-
-  // Merchants
-  const merch = await fetchAllRows('merchants', uid, 'merchant_name');
   merchants = {};
-  (merch || []).forEach(r => { merchants[r.merchant_name] = { cat: r.cat, count: r.count }; });
-
-  // Expenses — paginated & ordered (without ORDER BY pages can overlap or skip rows)
+  merch.forEach(r => { merchants[r.merchant_name] = { cat: r.cat, count: r.count }; });
   expenses = {};
-  const allExps = await fetchAllRows('expenses', uid, 'id');
   allExps.forEach(e => pushExpenseLocal(rowToExpense(e)));
-
+  mergeOutbox();
   // Bank formats (always overwrite the local cache so another user's formats never leak)
-  const { data: fmts, error: fmtsErr } = await sb.from('bank_formats').select('*').eq('user_id', uid);
-  if (fmtsErr) throw new Error('bank_formats: ' + fmtsErr.message);
-  lsSet(LS_FORMATS, (fmts || []).map(r => ({ id: r.fmt_id, name: r.name, blockSize: r.block_size, lines: r.lines, sample: r.sample || '' })));
+  lsSet(LS_FORMATS, (fmtRes.data || []).map(r => ({ id: r.fmt_id, name: r.name, blockSize: r.block_size, lines: r.lines, sample: r.sample || '' })));
+  if (setRes.error) console.error('user_settings:', setRes.error.message); // keep the local copy
+  else applySettings(setRes.data);
+  applyCategoryOrder();
+  _lastLoad = Date.now();
+  return true;
 }
 
 // Load every row of a table for the user, 1000 at a time (PostgREST default limit)
@@ -1620,7 +1763,7 @@ async function saveCategories() {
 
 // Category order is kept in user_settings (the categories table has no order column)
 async function saveCategoryOrder() {
-  await sbSettingSet('cat_order', categories.map(c => c.id));
+  return sbSettingSet('cat_order', categories.map(c => c.id));
 }
 function applyCategoryOrder() {
   const order = sbSettingGet('cat_order');
@@ -1646,12 +1789,18 @@ async function saveMerchants(names) {
   return true;
 }
 
+// Returns the new id, or null on error. Without connection the entry goes to the outbox and the id is
+// negative (temporary) until it is sent.
 async function addExpense(rec) {
-  if (!currentUser || !canWrite()) return null;
-  const { data, error } = await sb.from('expenses').insert({
-    user_id: currentUser.id, ...expenseRow(rec)
-  }).select().single();
+  if (!currentUser) return null;
+  _lastWriteWasDup = false;
+  if (offlineMode) return queueExpense(rec, null);
+  const sent = { rec: plainRec(rec), base: localTwins(rec) };
+  let q = sb.from('expenses').insert({ user_id: currentUser.id, ...expenseRow(rec) }).select();
+  if (AbortSignal.timeout) q = q.abortSignal(AbortSignal.timeout(12000)); // weak signal: don't wait forever
+  const { data, error, status } = await q.single();
   _lastWriteWasDup = isDupError(error);
+  if (isNetworkError(error, status)) return queueExpense(rec, sent);
   if (error || !data) { console.error(error); return null; }
   const e = rowToExpense(data);
   pushExpenseLocal(e);
@@ -1660,8 +1809,9 @@ async function addExpense(rec) {
 
 // Update an existing expense in place (keeps its id; never delete+insert)
 async function updateExpense(id, rec) {
-  if (!currentUser || !canWrite()) return false;
   const numId = Number(id);
+  if (numId < 0) return updateQueued(numId, rec);
+  if (!currentUser || !canWrite()) return false;
   const { data, error } = await sb.from('expenses').update(expenseRow(rec)).eq('id', numId).eq('user_id', currentUser.id).select();
   _lastWriteWasDup = isDupError(error);
   if (error || !data || !data.length) { console.error(error); return false; }
@@ -1700,8 +1850,9 @@ let _lastWriteWasDup = false;
 
 // Delete one expense in Supabase and in memory. Returns true on success.
 async function removeExpense(id) {
-  if (!canWrite()) return false;
   const numId = Number(id);
+  if (numId < 0) return removeQueued(numId);
+  if (!canWrite()) return false;
   const { data, error } = await sb.from('expenses')
     .delete()
     .eq('id', numId)
@@ -1764,26 +1915,41 @@ function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val));
 const SB_SETTINGS_KEYS = ['hist_edits','hist_brut','hist_previews','salary_calc','cat_order','hist_seed','budgets','import_rules','last_import'];
 let _settingsCache = {};
 
-async function loadUserSettings() {
-  if (!currentUser) return;
-  const { data, error } = await sb.from('user_settings').select('key,value').eq('user_id', currentUser.id);
-  if (error) { console.error('loadUserSettings:', error.message); return; }
+// Settings from Supabase are the source of truth: they replace the local copy
+function applySettings(rows) {
   _settingsCache = {};
-  (data||[]).forEach(r => { _settingsCache[r.key] = r.value; });
-  // Always overwrite localStorage with Supabase data (Supabase is source of truth)
+  (rows || []).forEach(r => { _settingsCache[r.key] = r.value; });
   SB_SETTINGS_KEYS.forEach(k => {
     if (_settingsCache[k] !== undefined) lsSet(k, _settingsCache[k]);
     else localStorage.removeItem(k); // clear stale local data
   });
 }
 
+// Save a whole setting. Returns false (and keeps the previous value) if it could not be saved.
 async function sbSettingSet(key, val) {
-  if (!canWrite()) return;
+  if (!canWrite()) return false;
+  if (currentUser) {
+    const { error } = await sb.from('user_settings').upsert({ user_id: currentUser.id, key, value: val });
+    if (error) { showToast('No s\'ha pogut desar: ' + error.message, 'error'); return false; }
+  }
   _settingsCache[key] = val;
-  lsSet(key, val); // fast local cache
-  if (!currentUser) return;
-  const { error } = await sb.from('user_settings').upsert({ user_id: currentUser.id, key, value: val });
-  if (error) showToast('Error guardant configuració: ' + error.message, 'error');
+  lsSet(key, val);
+  return true;
+}
+
+// Change part of a setting: starts from what the database has NOW, so changes made on another
+// device are kept. change(current | null) returns the new value. One at a time, in order.
+let _settingChain = Promise.resolve();
+function sbSettingUpdate(key, change) {
+  const run = async () => {
+    if (!currentUser || !canWrite()) return false;
+    const { data, error } = await sb.from('user_settings').select('value').eq('user_id', currentUser.id).eq('key', key).limit(1);
+    if (error) { showToast('No s\'ha pogut desar: ' + error.message, 'error'); return false; }
+    return sbSettingSet(key, change(data?.[0]?.value ?? null));
+  };
+  const p = _settingChain.then(run, run);
+  _settingChain = p.catch(() => {});
+  return p;
 }
 
 function sbSettingGet(key) {
@@ -1966,14 +2132,27 @@ function showBackupMergeModal(backup) {
   document.getElementById('backupMergeModal').classList.add('open');
 }
 
+// Combine a setting from a backup with the current one: what you have now wins
+function mergeSetting(key, cur, old) {
+  if (cur == null) return old;
+  if (key === 'import_rules' && Array.isArray(cur) && Array.isArray(old))
+    return [...cur, ...old.filter(r => r?.kw && r?.cat && !cur.some(c => c.kw === r.kw))];
+  if (typeof cur === 'object' && !Array.isArray(cur) && old && typeof old === 'object') return { ...old, ...cur };
+  return cur;
+}
+
 async function confirmBackupMerge() {
+  const btn = document.getElementById('backupMergeConfirmBtn');
+  const fail = msg => { showToast('Error: ' + msg, 'error'); btn.disabled = false; btn.textContent = 'Combinar i restaurar'; };
+  try { await doBackupMerge(btn, fail); } catch(e) { fail(e.message); }
+}
+
+async function doBackupMerge(btn, fail) {
   const backup = _pendingBackup;
   if (!backup || !currentUser) return;
 
-  const btn = document.getElementById('backupMergeConfirmBtn');
   btn.disabled = true;
   btn.textContent = 'Important...';
-  const fail = msg => { showToast('Error: ' + msg, 'error'); btn.disabled = false; btn.textContent = 'Combinar i restaurar'; };
 
   // Skip the duplicates that are still checked
   const skip = new Set();
@@ -2032,20 +2211,14 @@ async function confirmBackupMerge() {
   const restoredSettings = [];
   for (const [k, v] of Object.entries(backup.settings || {})) {
     if (!SB_SETTINGS_KEYS.includes(k) || k === 'cat_order' || k === 'last_import') continue;
-    const cur = sbSettingGet(k);
-    let next = null;
-    if (cur == null) next = v;
-    else if (typeof cur === 'object' && typeof v === 'object' && !Array.isArray(cur)) next = { ...v, ...cur };
-    if (next !== null && JSON.stringify(next) !== JSON.stringify(cur)) {
-      await sbSettingSet(k, next);
-      if (SETTING_NAMES[k]) restoredSettings.push(SETTING_NAMES[k]);
-    }
+    const cur = sbSettingGet(k), next = mergeSetting(k, cur, v);
+    if (next == null || JSON.stringify(next) === JSON.stringify(cur)) continue;
+    if (!(await sbSettingUpdate(k, now => mergeSetting(k, now, v)))) return fail('no s\'ha pogut desar la configuració (' + (SETTING_NAMES[k] || k) + ')');
+    if (SETTING_NAMES[k]) restoredSettings.push(SETTING_NAMES[k]);
   }
 
   btn.textContent = 'Carregant dades...';
   await loadAll();
-  await loadUserSettings();
-  applyCategoryOrder();
   closeModal('backupMergeModal');
   btn.disabled = false;
   btn.textContent = 'Combinar i restaurar';
@@ -2090,14 +2263,22 @@ async function confirmReset() {
     ({ error } = await sb.from('expenses').delete().eq('user_id', uid));
     if (!error) ({ error } = await sb.from('merchants').delete().eq('user_id', uid));
     if (!error) ({ error } = await sb.from('categories').delete().eq('user_id', uid));
+    if (!error) ({ error } = await sb.from('user_settings').delete().eq('user_id', uid));
+    if (!error) ({ error } = await sb.from('bank_formats').delete().eq('user_id', uid));
     if (!error) {
       expenses = {}; categories = [...DEFAULT_CATS]; merchants = {};
+      setOutbox([]);
+      applySettings([]);
+      saveBankFormats([]);
       await saveCategories();
     }
   }
+  // Entries of that period still waiting to be sent must not come back later
+  if (!error && scope !== 'all') setOutbox(getOutbox().filter(x => x.rec.year !== state.year || (scope === 'month' && x.rec.month !== state.month)));
+  updateSyncBar();
   if (error) {
     showToast('Error esborrant: ' + error.message, 'error');
-    await loadAll(); applyCategoryOrder();
+    await loadAll().catch(() => {});
   } else {
     showToast(label.charAt(0).toUpperCase() + label.slice(1) + ' esborrat (backup descarregat)');
   }
@@ -2106,14 +2287,24 @@ async function confirmReset() {
 }
 function getAvailableYears() {
   const cur = new Date().getFullYear();
-  const fromData = Object.keys(expenses).map(Number);
+  const fromData = Object.keys(expenses).filter(y => Object.values(expenses[y]).some(l => l.length)).map(Number);
   const all = new Set([...fromData, cur]);
   return [...all].sort((a,b) => a-b);
 }
+// Years offered when adding or importing: the ones with data, the one on screen, and one more on each side
+function yearOptions(...extra) {
+  const ys = [...getAvailableYears(), state.year, ...extra];
+  ys.push(Math.min(...ys) - 1, new Date().getFullYear() + 1);
+  return [...new Set(ys)].sort((a,b) => a-b);
+}
+const daysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
+// "de maig", "d'abril"
+const ofMonth = m => (/^[aeiou]/i.test(MONTHS[m]) ? "d'" : 'de ') + MONTHS[m].toLowerCase();
+const pctTxt = p => p.toFixed(1).replace('.', ',') + '%';
 
 function refreshYearSelector() {
   const sel = document.getElementById('yearSelect');
-  const years = getAvailableYears();
+  const years = [...new Set([...getAvailableYears(), state.year])].sort((a,b) => a-b);
   sel.innerHTML = years.map(y =>
     `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`
   ).join('');
@@ -2214,13 +2405,19 @@ function renderMonthTabs() {
 function getBudgets() { return sbSettingGet('budgets') || {}; }
 
 async function setBudget(catId, value) {
-  const budgets = { ...getBudgets() };
-  const v = parseFloat(String(value).replace(',', '.'));
-  if (!value || isNaN(v) || v <= 0) delete budgets[catId];
-  else budgets[catId] = Math.round(v * 100) / 100;
-  await sbSettingSet('budgets', budgets);
+  const txt = String(value ?? '').trim();
+  const v = txt ? parseAmountInput(txt) : 0;
+  let ok = false;
+  if (isNaN(v)) showToast('Import no vàlid. Exemples: 250 · 1.200 · 99,50', 'error');
+  else ok = await sbSettingUpdate('budgets', cur => {
+    const budgets = { ...(cur || {}) };
+    if (v > 0) budgets[catId] = v; else delete budgets[catId];
+    return budgets;
+  });
   renderMonthBar();
-  showToast('Pressupost guardat');
+  if (activeTab() === 'categories') renderCategories(); // shows the saved value again if it failed
+  if (ok) showToast(v > 0 ? 'Pressupost guardat' : 'Pressupost tret');
+  return ok;
 }
 
 function renderMonthBar() {
@@ -2312,10 +2509,30 @@ function monthForecast(y, m) {
   if (!isCurrentMonth(y, m)) return null;
   const day = new Date().getDate();
   if (day < 5) return null;
-  const dim = new Date(y, m + 1, 0).getDate();
+  const dim = daysInMonth(y, m), left = dim - day;
   const c = calcMonth(y, m);
   const missing = missingFixed(y, m).reduce((a, x) => a + x.avg, 0);
-  return c.fixed + c.variable / day * dim + missing;
+  const variables = (yy, mm) => getMonthData(yy, mm).filter(e => !e.pending && getCat(e.cat).type === 'variable');
+  // Variable spending still to come: what is usually spent from this day on (median of the last months, so
+  // neither a big one-off purchase now nor one in the past distorts it)
+  const rests = [];
+  for (let k = 1; k <= 6; k++) {
+    const d = new Date(y, m - k, 1), yy = d.getFullYear(), mm = d.getMonth();
+    if (!getMonthData(yy, mm).length) continue;
+    rests.push(variables(yy, mm).reduce((s, e) => s + (!e.day ? val(e) * left / dim : e.day > day ? val(e) : 0), 0));
+  }
+  let rest;
+  if (rests.length >= 3) {
+    rests.sort((a, b) => a - b);
+    const h = rests.length >> 1;
+    rest = rests.length % 2 ? rests[h] : (rests[h - 1] + rests[h]) / 2;
+  } else {
+    // Not enough history: this month's pace, leaving out the biggest purchase
+    const now = variables(y, m).map(val);
+    rest = (c.variable - Math.max(0, ...now)) / day * left;
+  }
+  const alreadyIn = variables(y, m).filter(e => e.day > day).reduce((s, e) => s + val(e), 0); // entered in advance
+  return c.fixed + c.variable + Math.max(0, rest - alreadyIn) + missing;
 }
 
 function renderCards() {
@@ -2377,6 +2594,62 @@ function renderFixedAlerts() {
     </div>`).join('');
 }
 
+// ── Price rises: a charge that is always the same and one day goes up ───────
+// Groups by category + note without references ("NETFLIX.COM 8291" and "NETFLIX.COM 1177" are the same)
+function chargeKey(e) {
+  const name = normName(stripTags(e.notes)), words = name.split(' ').filter(w => !/\d/.test(w)).join(' ');
+  const label = words || name;
+  return e.cat + '|' + (label === normName(getCat(e.cat).name) ? '' : label);
+}
+// All the rises found, oldest first: { cat, name, from, to, y, m, day, yearly }
+//  - monthly: one charge a month, the last 3 equal, and now a higher one
+//  - yearly (fixed categories): one charge, and the previous one about a year before
+function priceRises() {
+  const groups = new Map();
+  allExpenses().forEach(e => {
+    if (e.pending || e.refund || getCat(e.cat).type === 'ingressos') return;
+    const k = chargeKey(e), ym = e.year * 12 + e.month;
+    if (!groups.has(k)) groups.set(k, new Map());
+    const g = groups.get(k);
+    if (!g.has(ym)) g.set(ym, []);
+    g.get(ym).push(e);
+  });
+  const out = [];
+  const isRise = (from, to) => to - from >= Math.max(0.1, from * 0.01) && to <= from * 2; // more than double: something else
+  groups.forEach(g => {
+    const yms = [...g.keys()].sort((a, b) => a - b);
+    yms.forEach((ym, i) => {
+      if (g.get(ym).length !== 1) return;
+      const e = g.get(ym)[0], to = Math.abs(e.amount);
+      const single = k => k !== undefined && g.get(k).length === 1 ? Math.abs(g.get(k)[0].amount) : null;
+      const add = (from, yearly) => out.push({ cat: e.cat, name: stripTags(e.notes) || getCat(e.cat).name, from, to, y: e.year, m: e.month, day: e.day, yearly });
+      const prev = [yms[i - 1], yms[i - 2], yms[i - 3]], amounts = prev.map(single);
+      const from = amounts[0];
+      if (from === null) return;
+      if (ym - prev[2] <= 4 && amounts.every(a => a !== null && Math.abs(a - from) < 0.005)) { if (isRise(from, to)) add(from, false); }
+      else if (getCat(e.cat).type === 'fixa' && ym - prev[0] >= 11 && ym - prev[0] <= 13 && isRise(from, to)) add(from, true);
+    });
+  });
+  return out.sort((a, b) => (a.y * 12 + a.m) - (b.y * 12 + b.m));
+}
+function priceRiseText(r) {
+  const extra = r.yearly ? `respecte de fa un any` : `+${fmtE((r.to - r.from) * 12)} a l'any`;
+  return `<b>${esc(r.name)}</b> ha pujat de ${fmtE(r.from)} a <b>${fmtE(r.to)}</b> <span style="color:var(--muted);white-space:nowrap">(${extra})</span>`;
+}
+// In the month where the price changed; the current month also shows the previous one's
+function renderPriceAlerts() {
+  const el = document.getElementById('priceAlerts');
+  if (!el) return;
+  const ym = state.year * 12 + state.month, cur = isCurrentMonth(state.year, state.month);
+  const list = priceRises().filter(r => { const k = r.y * 12 + r.m; return k === ym || (cur && k === ym - 1); });
+  el.style.display = list.length ? '' : 'none';
+  el.innerHTML = list.map(r => `
+    <button type="button" class="alert near" onclick="openCategoryView('${jsq(r.cat)}')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/></svg>
+      <span class="grow">${priceRiseText(r)}</span>
+    </button>`).join('');
+}
+
 // Month list grouped by day; tap a row to edit it
 function renderListFilter(monthData) {
   const sel = document.getElementById('listCatFilter');
@@ -2431,7 +2704,7 @@ function renderTable() {
   list.innerHTML = days.map(d => {
     const items = groups.get(d).sort((a, b) =>
       (getCat(b.cat).type === 'ingressos') - (getCat(a.cat).type === 'ingressos') || byAmount(a, b));
-    const title = d ? `${WEEKDAYS[new Date(state.year, state.month, d).getDay()]} ${d}` : 'Sense dia';
+    const title = !d ? 'Sense dia' : d > daysInMonth(state.year, state.month) ? `Dia ${d}` : `${WEEKDAYS[new Date(state.year, state.month, d).getDay()]} ${d}`;
     return `<h3 class="day-title">${title}</h3><div class="day-card">` + items.map(e => txRowHtml(e)).join('') + `</div>`;
   }).join('');
 }
@@ -2451,6 +2724,7 @@ function txRowHtml(e, opts = {}) {
     : esc(sameAsCat ? (TYPE_LABEL[cat.type] || cat.type) : cat.name);
   const date = opts.showDate ? (e.day ? `${e.day} ${MONTHS_ABBR[e.month]}` : 'sense dia') : '';
   const rest = [date, e.refund ? 'devolució' : '', e.pending ? 'no compta' : ''].filter(Boolean).map(esc);
+  if (e.queued) rest.push('<span class="tx-queued">per enviar</span>');
   const sub = [opts.showDate ? null : catTxt, ...rest, opts.showDate ? catTxt : null].filter(Boolean).join(' · ');
   return `<button type="button" class="tx ${e.pending ? 'is-pending' : ''}" data-id="${Number(e.id)}" onclick="${opts.onclick || `editExpense(${Number(e.id)})`}">
         ${catIconHtml(e.cat)}
@@ -2534,7 +2808,10 @@ function renderAnnual() {
     annTotVariable += c.variable;
   }
   const annEstalvi = annTotNomina - annTotExp;
-  const savingPct  = annTotNomina > 0 ? ((annEstalvi / annTotNomina) * 100).toFixed(1) : '—';
+  const savingPct  = annTotNomina > 0 ? pctTxt(annEstalvi / annTotNomina * 100) : '—';
+  // Averages over the months that have data (not always 12: the year may be in progress)
+  const nMonths = MONTHS.filter((_, m) => getMonthData(yr, m).some(e => !e.pending)).length || 1;
+  const inMonths = nMonths === 12 ? '' : ` (${nMonths} ${nMonths === 1 ? 'mes' : 'mesos'})`;
 
   // Category totals for the year
   const catTotals = {};
@@ -2549,9 +2826,9 @@ function renderAnnual() {
   // ── KPI cards ────────────────────────────────────────────────────────────
   const kpiHtml = `<div class="annual-kpis">
     <div class="annual-kpi" style="border-top:2px solid var(--income)">
-      <div class="annual-kpi-label">Nòmina total</div>
+      <div class="annual-kpi-label">Ingressos totals</div>
       <div class="annual-kpi-value" style="color:var(--income)">${fmtE(annTotNomina)}</div>
-      <div class="annual-kpi-sub">Mitjana ${fmtE(annTotNomina/12)}/mes</div>
+      <div class="annual-kpi-sub">Mitjana ${fmtE(annTotNomina/nMonths)}/mes${inMonths}</div>
     </div>
     <div class="annual-kpi" style="border-top:2px solid var(--danger)">
       <div class="annual-kpi-label">Despeses totals</div>
@@ -2561,12 +2838,12 @@ function renderAnnual() {
     <div class="annual-kpi" style="border-top:2px solid ${annEstalvi>=0?'var(--accent)':'var(--danger)'}">
       <div class="annual-kpi-label">Estalvi</div>
       <div class="annual-kpi-value" style="color:${annEstalvi>=0?'var(--accent)':'var(--danger)'}">${fmtE(annEstalvi)}</div>
-      <div class="annual-kpi-sub">${savingPct}% dels ingressos</div>
+      <div class="annual-kpi-sub">${savingPct} dels ingressos</div>
     </div>
     <div class="annual-kpi" style="border-top:2px solid var(--accent2)">
-      <div class="annual-kpi-label">Despesa mensual avg</div>
-      <div class="annual-kpi-value" style="color:var(--accent2)">${fmtE(annTotExp/12)}</div>
-      <div class="annual-kpi-sub">Fixes ${fmtE(annTotFixed/12)} · Var. ${fmtE(annTotVariable/12)}</div>
+      <div class="annual-kpi-label">Mitjana mensual${inMonths}</div>
+      <div class="annual-kpi-value" style="color:var(--accent2)">${fmtE(annTotExp/nMonths)}</div>
+      <div class="annual-kpi-sub">Fixes ${fmtE(annTotFixed/nMonths)} · Var. ${fmtE(annTotVariable/nMonths)}</div>
     </div>
   </div>`;
 
@@ -2594,7 +2871,12 @@ function renderAnnual() {
     </div>
     <p style="font-size:12px;color:var(--muted)">${yf.monthsLeft ? `${yf.monthsLeft === 1 ? 'El mes que queda es calcula' : 'Els ' + yf.monthsLeft + ' mesos que queden es calculen'} amb el mateix mes de l'any passat (o la teva mitjana si no n'hi ha), i aquest mes amb la seva previsió.` : 'Aquest mes es calcula amb la seva previsió.'}</p>
   </section>` : '';
-  document.getElementById('annualSummary').innerHTML = kpiHtml + fcHtml;
+  const rises = priceRises().filter(r => r.y === yr);
+  const risesHtml = rises.length ? `<section class="panel" style="margin-bottom:16px" aria-label="Pujades de preu">
+    <h2 class="panel-title">Pujades de preu de ${yr}</h2>
+    <div class="price-list">${rises.map(r => `<button type="button" onclick="openCategoryView('${jsq(r.cat)}')">${catIconHtml(r.cat, 'sm')}<span>${priceRiseText(r)}<br><small>${MONTHS[r.m]}</small></span></button>`).join('')}</div>
+  </section>` : '';
+  document.getElementById('annualSummary').innerHTML = kpiHtml + fcHtml + risesHtml;
   document.getElementById('annualCatBreakdown').innerHTML = sortedCats.length ? barsHtml : '';
 
   // Build rows: categories that appear + summary
@@ -2603,97 +2885,51 @@ function renderAnnual() {
     getMonthData(yr, m).forEach(e => catSet.add(e.cat));
   }
 
-  let html = '';
-  // Header
-  html += `<div class="ag-head">Categoria</div>`;
-  MONTHS.forEach(m => html += `<div class="ag-head">${m.substring(0,3)}</div>`);
-
-  // Nòmina row
-  html += `<div class="ag-label ag-row-income">Nòmina</div>`;
-  let annualNomina = 0;
-  for (let m = 0; m < 12; m++) {
-    const v = getMonthData(yr,m).filter(e=>getCat(e.cat).type==='ingressos' && !e.pending).reduce((s,e)=>s+val(e),0);
-    annualNomina += v;
-    html += `<div class="ag-cell ag-row-income">${v?fmtE(v):''}</div>`;
-  }
-
-  // Category rows
+  // One row: label + 12 months + total of the year
+  const row = (label, value, { labelCls = '', cellCls = '', labelStyle = '', cellStyle = '', click = null } = {}) => {
+    const cell = (v, extra, onclick) => `<div class="ag-cell ${cellCls} ${v < 0 ? 'ag-neg' : ''} ${extra}" ${cellStyle ? `style="${cellStyle}"` : ''} ${onclick ? `onclick="${onclick}"` : ''}>${v ? fmtE(v) : ''}</div>`;
+    const vals = MONTHS.map((_, m) => value(m));
+    return `<div class="ag-label ${labelCls}" ${labelStyle ? `style="${labelStyle}"` : ''}>${label}</div>` +
+      vals.map((v, m) => cell(v, click && v ? 'ag-cell-link' : '', click && v ? click(m) : '')).join('') +
+      cell(Math.round(vals.reduce((s, v) => s + v, 0) * 100) / 100, 'ag-total', '');
+  };
+  let html = `<div class="ag-head">Categoria</div>` + MONTHS.map(m => `<div class="ag-head">${m.substring(0,3)}</div>`).join('') + `<div class="ag-head ag-total">Total</div>`;
+  html += row('Ingressos', m => calcMonth(yr, m).nomina, { labelCls: 'ag-row-income', cellCls: 'ag-row-income' });
   [...catSet].filter(cid => getCat(cid).type !== 'ingressos').sort((a,b)=>getCat(a).name.localeCompare(getCat(b).name)).forEach(cid => {
-    const cat = getCat(cid);
-    html += `<div class="ag-label" style="font-size:11px">${esc(cat.name)}</div>`;
-    for (let m = 0; m < 12; m++) {
-      const items = getMonthData(yr,m).filter(e=>e.cat===cid && !e.pending);
-      const v = items.reduce((s,e)=>s+val(e),0);
-      const onclick = v ? `openDetail('${jsq(cid)}',${m},${yr})` : '';
-      const cls = v ? 'ag-cell ag-cell-link' : 'ag-cell';
-      html += `<div class="${cls}" onclick="${onclick}">${v?fmtE(v):''}</div>`;
-    }
+    html += row(esc(getCat(cid).name), m => getMonthData(yr, m).filter(e => e.cat === cid && !e.pending).reduce((s, e) => s + val(e), 0),
+      { labelStyle: 'font-size:11px', click: m => `openDetail('${jsq(cid)}',${m},${yr})` });
   });
-
-  // Total Fixes
-  html += `<div class="ag-label" style="font-weight:600;color:var(--accent2)">Total Fixes</div>`;
-  for (let m = 0; m < 12; m++) {
-    const v = calcMonth(yr,m).fixed;
-    html += `<div class="ag-cell" style="color:var(--accent2);font-weight:600">${v?fmtE(v):''}</div>`;
-  }
-
-  // Total Variable
-  html += `<div class="ag-label" style="font-weight:600;color:var(--orange)">Total Variable</div>`;
-  for (let m = 0; m < 12; m++) {
-    const v = calcMonth(yr,m).variable;
-    html += `<div class="ag-cell" style="color:var(--orange);font-weight:600">${v?fmtE(v):''}</div>`;
-  }
-
-  // Total Despeses
-  html += `<div class="ag-label ag-row-total">Total Despeses</div>`;
-  let annualExp = 0;
-  for (let m = 0; m < 12; m++) {
-    const v = calcMonth(yr,m).totalExp;
-    annualExp += v;
-    html += `<div class="ag-cell ag-row-total">${fmtE(v)}</div>`;
-  }
-
-  // Estalvi
-  html += `<div class="ag-label ag-row-saving" style="color:var(--accent)">Estalvi</div>`;
-  let annualSaving = 0;
-  for (let m = 0; m < 12; m++) {
-    const v = calcMonth(yr,m).estalvi;
-    annualSaving += v;
-    html += `<div class="ag-cell ag-row-saving ${v<0?'ag-neg':''}">${fmtE(v)}</div>`;
-  }
+  html += row('Total Fixes', m => calcMonth(yr, m).fixed, { labelStyle: 'font-weight:600;color:var(--accent2)', cellStyle: 'color:var(--accent2);font-weight:600' });
+  html += row('Total Variable', m => calcMonth(yr, m).variable, { labelStyle: 'font-weight:600;color:var(--orange)', cellStyle: 'color:var(--orange);font-weight:600' });
+  html += row('Total Despeses', m => calcMonth(yr, m).totalExp, { labelCls: 'ag-row-total', cellCls: 'ag-row-total' });
+  html += row('Estalvi', m => calcMonth(yr, m).estalvi, { labelCls: 'ag-row-saving', labelStyle: 'color:var(--accent)', cellCls: 'ag-row-saving' });
 
   grid.innerHTML = html;
 }
 
+// Months worth drawing for a year: neither the ones still to come nor the ones before the first data
+function chartRange(yr) {
+  const has = m => getMonthData(yr, m).some(e => !e.pending);
+  const now = new Date();
+  let last = yr < now.getFullYear() ? 11 : yr === now.getFullYear() ? now.getMonth() : -1;
+  for (let m = 11; m > last; m--) if (has(m)) last = m; // entered in advance
+  let first = 0;
+  if (yr <= Math.min(...getAvailableYears())) while (first < last && !has(first)) first++;
+  return [first, last];
+}
+// value(m) for the months in range, null for the rest (not drawn)
+function chartValues(yr, value) {
+  const [first, last] = chartRange(yr);
+  return MONTHS.map((_, m) => m >= first && m <= last ? value(m) : null);
+}
+
 function renderCharts() {
   const yr = state.year;
-  // Cat bar
-  const catTotals = {};
-  for (let m = 0; m < 12; m++) {
-    getMonthData(yr,m).filter(e=>getCat(e.cat).type!=='ingressos'&&!e.pending).forEach(e=>{
-      catTotals[e.cat] = (catTotals[e.cat]||0)+val(e);
-    });
-  }
-  const sorted = Object.entries(catTotals).filter(([, v]) => v > 0).sort((a,b)=>b[1]-a[1]).slice(0,12);
-  const max = sorted[0]?.[1]||1;
-  const colors = ['var(--accent)','var(--accent2)','var(--orange)','#f56060','#c060f5','#60f5a0','#f5e060','#60a0f5'];
-  document.getElementById('catBarChart').innerHTML = sorted.map(([cid,v],i)=>`
-    <div class="bar-row">
-      <div class="bar-label" title="${esc(getCat(cid).name)}">${esc(getCat(cid).name)}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(1)}%;background:${colors[i%colors.length]}"></div></div>
-      <div class="bar-value">${fmtE(v)}</div>
-    </div>`).join('');
-
-  // Line charts
-  const monthlyExp = MONTHS.map((_,m)=>calcMonth(yr,m).totalExp);
-  const monthlyNom = MONTHS.map((_,m)=>calcMonth(yr,m).nomina);
-  const monthlyEst = MONTHS.map((_,m)=>calcMonth(yr,m).estalvi);
-  drawLineChart('lineSvg', [{values:monthlyExp,color:'var(--danger)',label:'Despeses'},{values:monthlyNom,color:'var(--income)',label:'Nòmina'}]);
-  drawLineChart('lineSvg2', [{values:monthlyNom,color:'var(--income)',label:'Nòmina'},{values:monthlyExp,color:'var(--danger)',label:'Despeses'}]);
-  // Acumulat
+  drawLineChart('lineSvg', [
+    { values: chartValues(yr, m => calcMonth(yr, m).nomina), color: 'var(--income)', label: 'Ingressos' },
+    { values: chartValues(yr, m => calcMonth(yr, m).totalExp), color: 'var(--danger)', label: 'Despeses' }]);
   let acc = 0;
-  const accEst = monthlyEst.map(v=>{acc+=v;return acc;});
-  drawLineChart('lineSvg3', [{values:accEst,color:'var(--accent)',label:'Estalvi acum.'}]);
+  drawLineChart('lineSvg3', [{ values: chartValues(yr, m => acc += calcMonth(yr, m).estalvi), color: 'var(--accent)', label: 'Estalvi acum.' }]);
   renderMultiYearChart();
   renderCompareTable();
 }
@@ -2711,7 +2947,7 @@ function drawLineChart(id, series) {
   const chartW = W - PAD_L - PAD_R;
   const chartH = H - PAD_T - PAD_B;
 
-  const allVals = series.flatMap(s=>s.values);
+  const allVals = [0, ...series.flatMap(s=>s.values).filter(v => v !== null)];
   const rawMax = Math.max(...allVals);
   const rawMin = Math.min(0, Math.min(...allVals));
   const maxV = niceMax(rawMax);
@@ -2756,9 +2992,10 @@ function drawLineChart(id, series) {
 
   // Lines + dots
   series.forEach(s=>{
-    const pts = s.values.map((v,i)=>`${scaleX(i)},${scaleY(v)}`).join(' ');
+    const pts = s.values.map((v,i)=> v === null ? '' : `${scaleX(i)},${scaleY(v)}`).filter(Boolean).join(' ');
     html += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
     s.values.forEach((v,i)=>{
+      if (v === null) return;
       html += `<circle cx="${scaleX(i)}" cy="${scaleY(v)}" r="3.5" fill="${s.color}"><title>${MONTHS[i]}: ${fmtE(v)}</title></circle>`;
     });
   });
@@ -2783,7 +3020,7 @@ function renderMultiYearChart() {
   const allSeries = YEARS.map((yr, yi) => ({
     year: yr,
     color: YEAR_COLORS[yi],
-    values: MONTHS.map((_, m) => calcMonth(yr, m).totalExp)
+    values: chartValues(yr, m => calcMonth(yr, m).totalExp)
   }));
 
   const allVals = allSeries.flatMap(s => s.values).filter(v => v > 0);
@@ -2811,7 +3048,7 @@ function renderMultiYearChart() {
 
   // Lines per year
   allSeries.forEach(s => {
-    const pts = s.values.map((v, i) => `${scaleX(i)},${scaleY(v)}`).join(' ');
+    const pts = s.values.map((v, i) => v === null ? '' : `${scaleX(i)},${scaleY(v)}`).filter(Boolean).join(' ');
     const isCurrentYear = s.year === state.year;
     html += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${isCurrentYear ? 3 : 1.8}" stroke-linejoin="round" stroke-dasharray="${isCurrentYear ? 'none' : 'none'}" opacity="${isCurrentYear ? 1 : 0.55}"/>`;
     s.values.forEach((v, i) => {
@@ -2920,7 +3157,7 @@ function renderCategories() {
   const typeColor = {fixa:'var(--accent2)',variable:'var(--orange)',ingressos:'var(--income)'};
   const budgets = getBudgets();
   tbody.innerHTML = categories.map((c,i)=>`
-    <tr draggable="true" data-idx="${i}" data-id="${c.id}"
+    <tr draggable="true" data-idx="${i}" data-id="${esc(c.id)}"
         ondragstart="catDragStart(event,${i})"
         ondragover="catDragOver(event)"
         ondrop="catDrop(event,${i})"
@@ -2933,8 +3170,8 @@ function renderCategories() {
       </td>
       <td><button type="button" onclick="openCategoryView('${jsq(c.id)}')" style="display:flex;align-items:center;gap:10px;background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:4px 0">${catIconHtml(c.id, 'sm')}<span>${esc(c.name)}</span></button></td>
       <td><span class="cat-badge" style="color:${typeColor[c.type]||'var(--muted)'}">${esc(typeLabel[c.type]||c.type)}</span></td>
-      <td>${c.type === 'ingressos' ? '' : `<input type="number" min="0" step="1" placeholder="—" value="${budgets[c.id] || ''}"
-            style="width:100px;text-align:right" onchange="setBudget('${jsq(c.id)}', this.value)" ${offlineMode ? 'disabled' : ''}>`}</td>
+      <td>${c.type === 'ingressos' ? '' : `<input type="text" inputmode="decimal" placeholder="Pressupost" aria-label="Pressupost mensual de ${esc(c.name)}" value="${budgets[c.id] ? String(budgets[c.id]).replace('.', ',') : ''}"
+            style="width:120px;text-align:right" onchange="setBudget('${jsq(c.id)}', this.value)" ${offlineMode ? 'disabled' : ''}>`}</td>
       <td><div class="action-cell">
         <button class="btn ghost sm" onclick="editCat('${jsq(c.id)}')">Edita</button>
         ${!DEFAULT_CATS.find(d=>d.id===c.id)?`<button class="btn danger sm" onclick="deleteCat('${jsq(c.id)}')">Del</button>`:''}
@@ -2955,9 +3192,10 @@ function catDragEnd() {
 async function catDrop(e, toIdx) {
   e.preventDefault();
   if (_dragIdx === null || _dragIdx === toIdx) return;
+  const before = [...categories];
   const moved = categories.splice(_dragIdx, 1)[0];
   categories.splice(toIdx, 0, moved);
-  await saveCategoryOrder();
+  if (!(await saveCategoryOrder())) categories = before;
   refreshViews();
 }
 
@@ -2965,8 +3203,9 @@ async function catDrop(e, toIdx) {
 async function moveCat(idx, dir) {
   const to = idx + dir;
   if (to < 0 || to >= categories.length) return;
+  const before = [...categories];
   [categories[idx], categories[to]] = [categories[to], categories[idx]];
-  await saveCategoryOrder();
+  if (!(await saveCategoryOrder())) categories = before;
   refreshViews();
 }
 
@@ -3166,7 +3405,7 @@ function openCategoryView(catId, keepSel) {
   // Where the money goes: grouped by note (imports keep the merchant there)
   const byNote = {};
   months.forEach(x => x.items.forEach(e => {
-    const k = (e.notes || '').trim().toUpperCase() || '(sense nota)';
+    const k = stripTags(e.notes).toUpperCase() || '(sense nota)';
     byNote[k] = (byNote[k] || 0) + val(e);
   }));
   const top = Object.entries(byNote).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -3205,7 +3444,7 @@ async function cvChangeBudget() {
   const cur = getBudgets()[_cvCat];
   const v = prompt(`Pressupost mensual per a ${getCat(_cvCat).name} (en blanc per treure'l):`, cur ? String(cur).replace('.', ',') : '');
   if (v === null) return;
-  await setBudget(_cvCat, v.trim());
+  if (!(await setBudget(_cvCat, v))) return;
   refreshViews();
   openCategoryView(_cvCat, true);
 }
@@ -3272,11 +3511,11 @@ let _quickCatTargetId = null; // selector id to update after creating
 function handleCatSelect(selectId) {
   const sel = document.getElementById(selectId);
   if (!sel) return;
-  if (sel.value === '__new__') {
-    // Revert to first real option before opening modal
-    sel.value = [...sel.options].find(o => o.value && o.value !== '__new__')?.value || '';
-    openQuickCat(selectId);
-  }
+  if (sel.value !== '__new__') { sel.dataset.prev = sel.value; return; }
+  // Keep what was chosen before, in case the new category is cancelled
+  const prev = sel.dataset.prev || '';
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
+  openQuickCat(selectId, selectId === 'f-cat' && _expenseSign === 1 ? 'ingressos' : 'variable');
 }
 
 function openQuickCat(targetSelectId, forceType) {
@@ -3303,6 +3542,23 @@ function validateQuickCat() {
   }
 }
 
+// Offer a category just created in every selector of the import review
+function addCatToReview(cat) {
+  const add = sel => {
+    if (!sel || [...sel.options].some(o => o.value === cat.id)) return;
+    const opt = document.createElement('option');
+    opt.value = cat.id; opt.textContent = cat.name;
+    sel.insertBefore(opt, [...sel.options].find(o => o.value === '__new__') || null);
+  };
+  document.querySelectorAll('#reviewList select[id^="rv-cat-"]').forEach(sel => {
+    if (cat.type !== 'ingressos' || importedRows[Number(sel.id.slice(7))]?.isPositive) add(sel);
+  });
+  document.querySelectorAll('#reviewList select[id^="rv-sug-cat-"]').forEach(add);
+  add(document.getElementById('rvBulkCat'));
+  const dup = document.getElementById('dup-cat');
+  if (_currentDupIdx !== null && (cat.type !== 'ingressos' || window._skippedRows[_currentDupIdx].isPositive)) add(dup);
+}
+
 async function saveQuickCat() {
   const name = document.getElementById('qcat-name').value.trim();
   const type = document.getElementById('qcat-type').value;
@@ -3313,19 +3569,20 @@ async function saveQuickCat() {
   const id = name.toLowerCase().replace(/[^a-z0-9]/g,'_') + '_' + Date.now();
   const cat = { id, name, type };
   if (!(await putCat(cat))) return;
-  // Update the target selector and select new cat
-  const sel = document.getElementById(_quickCatTargetId);
-  if (sel) {
-    const opt = document.createElement('option');
-    opt.value = id;
-    opt.textContent = name;
-    // Insert before the last option (the "+ Nova" one)
-    const lastOpt = sel.options[sel.options.length - 1];
-    sel.insertBefore(opt, lastOpt);
-    sel.value = id;
-  }
   closeModal('quickCatModal');
-  showToast('Categoria creada!');
+  addCatToReview(cat);
+  const target = _quickCatTargetId, sel = document.getElementById(target);
+  let selected = true;
+  if (target === 'f-cat') {
+    setSign(type === 'ingressos' ? 1 : -1); // also lists the new category
+    pickCat(id);
+  } else if (sel) {
+    selected = [...sel.options].some(o => o.value === id);
+    if (selected) sel.value = sel.dataset.prev = id;
+    const row = target.match(/^rv-cat-(\d+)$/);
+    if (row) updateRefundHint(Number(row[1]));
+  }
+  showToast(selected ? 'Categoria creada!' : 'Categoria creada, però una despesa no pot anar a una categoria d\'ingressos', selected ? '' : 'error');
 }
 
 // ============================================================
@@ -3350,6 +3607,21 @@ function initAnalysisSelectors(keepSelection) {
   selA.value = idxCur > 0 ? years[idxCur - 1] : years[0];
 }
 
+// Last day with data of the current year (never later than today), when one of the two years is the current one
+function compareCutoff(yrA, yrB) {
+  const now = new Date(), cy = now.getFullYear();
+  if (yrA === yrB || (yrA !== cy && yrB !== cy)) return null;
+  const today = now.getMonth() * 100 + now.getDate();
+  let best = -1;
+  for (let m = 0; m <= now.getMonth(); m++) getMonthData(cy, m).forEach(e => {
+    const k = m * 100 + (e.day || 0);
+    if (!e.pending && k <= today && k > best) best = k;
+  });
+  if (best < 0) best = today;
+  const m = Math.floor(best / 100), d = best % 100;
+  return { m, d: d || (m === now.getMonth() ? now.getDate() : daysInMonth(cy, m)) }; // entries without day: whole month
+}
+
 function renderAnalysis() {
   const selA = document.getElementById('an-year-a');
   const selB = document.getElementById('an-year-b');
@@ -3357,21 +3629,26 @@ function renderAnalysis() {
   const yrA = parseInt(selA.value);
   const yrB = parseInt(selB.value);
 
+  // If one of the years is still running, compare the same period of both
+  const cut = compareCutoff(yrA, yrB);
+  document.getElementById('an-ytd-row').style.display = cut ? 'block' : 'none';
+  if (cut) document.getElementById('an-ytd-label').textContent = `Mateix període dels dos anys: fins al ${cut.d} ${ofMonth(cut.m)}`;
+  const limit = cut && document.getElementById('an-ytd').checked ? cut : null;
+  const yearItems = yr => MONTHS.flatMap((_, m) => getMonthData(yr, m)).filter(e => !e.pending &&
+    (!limit || e.month < limit.m || (e.month === limit.m && (e.day || 0) <= limit.d)));
+  const itemsOf = { [yrA]: yearItems(yrA), [yrB]: yearItems(yrB) };
+
   // ── Compute totals for each year ─────────────────────────────────────────
   const totals = yr => {
-    let nomina=0, exp=0, fixed=0, variable=0;
-    for (let m=0; m<12; m++) {
-      const c = calcMonth(yr, m);
-      nomina += c.nomina; exp += c.totalExp;
-      fixed += c.fixed; variable += c.variable;
-    }
-    return { nomina, exp, fixed, variable, estalvi: nomina - exp };
+    const sum = type => itemsOf[yr].filter(e => getCat(e.cat).type === type).reduce((s, e) => s + val(e), 0);
+    const nomina = sum('ingressos'), exp = itemsOf[yr].filter(e => getCat(e.cat).type !== 'ingressos').reduce((s, e) => s + val(e), 0);
+    return { nomina, exp, fixed: sum('fixa'), variable: sum('variable'), estalvi: nomina - exp };
   };
   const tA = totals(yrA), tB = totals(yrB);
 
   // ── Delta helpers ─────────────────────────────────────────────────────────
   const delta = (a, b) => b - a;
-  const pct   = (a, b) => a === 0 ? null : ((b - a) / a * 100);
+  const pct   = (a, b) => a === 0 ? null : ((b - a) / Math.abs(a) * 100);
   const fmtDelta = (a, b, inverse) => {
     const d = delta(a, b);
     const p = pct(a, b);
@@ -3379,13 +3656,13 @@ function renderAnalysis() {
     const isGood = inverse ? d < 0 : d > 0;
     const cls = isGood ? 'delta-pos' : 'delta-neg';
     const sign = d > 0 ? '+' : '';
-    const pctStr = p !== null ? ` (${d>0?'+':''}${p.toFixed(1)}%)` : '';
+    const pctStr = p !== null ? ` (${p>0?'+':''}${pctTxt(p)})` : '';
     return `<span class="${cls}">${sign}${fmtE(d)}${pctStr}</span>`;
   };
 
   // ── Summary cards ─────────────────────────────────────────────────────────
   const cards = [
-    { label:'Nòmina', vA:tA.nomina, vB:tB.nomina, inverse:false, color:'var(--income)' },
+    { label:'Ingressos', vA:tA.nomina, vB:tB.nomina, inverse:false, color:'var(--income)' },
     { label:'Despeses', vA:tA.exp, vB:tB.exp, inverse:true, color:'var(--danger)' },
     { label:'Fixes', vA:tA.fixed, vB:tB.fixed, inverse:true, color:'var(--accent2)' },
     { label:'Variable', vA:tA.variable, vB:tB.variable, inverse:true, color:'var(--orange)' },
@@ -3403,19 +3680,10 @@ function renderAnalysis() {
     </div>`).join('');
 
   // ── Category comparison table ─────────────────────────────────────────────
-  const catTotYear = (yr, cid) => {
-    let t = 0;
-    for (let m=0; m<12; m++)
-      t += getMonthData(yr,m).filter(e=>e.cat===cid && !e.pending).reduce((s,e)=>s+val(e),0);
-    return t;
-  };
+  const catTotYear = (yr, cid) => itemsOf[yr].filter(e => e.cat === cid).reduce((s, e) => s + val(e), 0);
 
   // Gather all cats from both years (excl income)
-  const allCats = new Set();
-  for (let m=0; m<12; m++) {
-    getMonthData(yrA,m).forEach(e=>{ if(getCat(e.cat).type!=='ingressos') allCats.add(e.cat); });
-    getMonthData(yrB,m).forEach(e=>{ if(getCat(e.cat).type!=='ingressos') allCats.add(e.cat); });
-  }
+  const allCats = new Set([...itemsOf[yrA], ...itemsOf[yrB]].filter(e => getCat(e.cat).type !== 'ingressos').map(e => e.cat));
 
   const rows = [...allCats].map(cid => {
     const vA = catTotYear(yrA, cid);
@@ -3441,7 +3709,7 @@ function renderAnalysis() {
     // For expenses: increase is bad (red), decrease is good (green)
     const deltaClass = d === 0 ? 'delta-neu' : (isExpense ? (d>0?'delta-neg':'delta-pos') : (d>0?'delta-pos':'delta-neg'));
     const sign = d > 0 ? '+' : '';
-    const pctStr = r.vA > 0 ? ` (${sign}${(d/r.vA*100).toFixed(1)}%)` : '';
+    const pctStr = r.vA > 0 ? ` (${sign}${pctTxt(d/r.vA*100)})` : '';
     const barA = `<div class="an-bar" style="width:${(r.vA/maxVal*100).toFixed(1)}%;background:var(--muted);opacity:0.4"></div>`;
     const barB = `<div class="an-bar" style="width:${(r.vB/maxVal*100).toFixed(1)}%;background:var(--accent)"></div>`;
     return `<tr>
@@ -3449,7 +3717,7 @@ function renderAnalysis() {
       <td style="color:var(--muted);font-size:11px">${r.type}</td>
       <td style="font-family:var(--font-num);text-align:right;color:var(--muted)">${r.vA?fmtE(r.vA):'—'}</td>
       <td style="font-family:var(--font-num);text-align:right;font-weight:600">${r.vB?fmtE(r.vB):'—'}</td>
-      <td style="font-family:var(--font-num);text-align:right"><span class="${deltaClass}">${d!==0?sign+fmtE(Math.abs(d))+pctStr:'='}</span></td>
+      <td style="font-family:var(--font-num);text-align:right"><span class="${deltaClass}">${d!==0?sign+fmtE(d)+pctStr:'='}</span></td>
       <td><div style="display:flex;flex-direction:column;gap:2px">${barA}${barB}</div></td>
     </tr>`;
   }).join('') + '</tbody>';
@@ -3490,12 +3758,12 @@ function getHistoricData() {
 }
 
 async function histCellEdit(yr, mo, val) {
-  const edits = sbSettingGet('hist_edits') || {};
-  const key = `${yr}-${mo}`;
-  const parsed = parseFloat(val);
-  if (!val || isNaN(parsed)) delete edits[key];
-  else edits[key] = parsed;
-  await sbSettingSet('hist_edits', edits);
+  const key = `${yr}-${mo}`, parsed = parseFloat(val);
+  await sbSettingUpdate('hist_edits', cur => {
+    const edits = { ...(cur || {}) };
+    if (!val || isNaN(parsed)) delete edits[key]; else edits[key] = parsed;
+    return edits;
+  });
   renderHistoric();
 }
 
@@ -3593,11 +3861,11 @@ function renderHistoric() {
     const prevPartial = sharedMos.reduce((s,mo) => s + (prevMos[mo]||0), 0);
     const curPartial  = sharedMos.reduce((s,mo) => s + (curMos[mo]||0), 0);
     if (prevPartial > 0 && curPartial > 0) {
-      const pct = ((curPartial-prevPartial)/prevPartial*100).toFixed(1);
-      const c = parseFloat(pct)>=0?'var(--income)':'var(--danger)';
+      const pct = (curPartial-prevPartial)/prevPartial*100;
+      const c = pct>=0?'var(--income)':'var(--danger)';
       // Show note if partial year
       const isPartial = sharedMos.length < 12;
-      html += `<td style="${tdS(false,c)}" title="${isPartial?'Basat en '+sharedMos.length+' mesos':''}">${parseFloat(pct)>=0?'+':''}${pct}%${isPartial?'*':''}</td>`;
+      html += `<td style="${tdS(false,c)}" title="${isPartial?'Basat en '+sharedMos.length+' mesos':''}">${pct>=0?'+':''}${pctTxt(pct)}${isPartial?'*':''}</td>`;
     } else html += `<td style="${tdS(false,'var(--muted)')}">—</td>`;
     prevYr = yr;
   });
@@ -3614,26 +3882,30 @@ function renderHistoric() {
 }
 
 async function histTogglePreview(yr, mo, input) {
-  const previews = { ...(sbSettingGet('hist_previews') || {}) };
   const key = `${yr}-${mo}`;
-  if (previews[key]) delete previews[key];
-  else previews[key] = true;
-  await sbSettingSet('hist_previews', previews);
+  await sbSettingUpdate('hist_previews', cur => {
+    const previews = { ...(cur || {}) };
+    if (previews[key]) delete previews[key]; else previews[key] = true;
+    return previews;
+  });
   renderHistoric();
 }
 
 async function histBrutEdit(yr, val) {
-  const brutVals = sbSettingGet('hist_brut') || {};
-  if (!val || isNaN(parseFloat(val))) delete brutVals[yr];
-  else brutVals[yr] = parseFloat(val);
-  await sbSettingSet('hist_brut', brutVals);
+  const v = parseFloat(val);
+  const ok = await sbSettingUpdate('hist_brut', cur => {
+    const brut = { ...(cur || {}) };
+    if (!val || isNaN(v)) delete brut[yr]; else brut[yr] = v;
+    return brut;
+  });
+  if (!ok) renderHistoric();
 }
 
 const HC_FIELDS = ['hc-vendes','hc-base','hc-basefija','hc-inc','hc-extras','hc-compct','hc-volobj','hc-volabs','hc-plusobj','hc-comu','hc-form','hc-desemp','hc-irpf','hc-mei','hc-solid'];
 // Salary calculator values are personal: they are only stored in the user's settings (no defaults in the public code).
 
 function loadSalaryFields() {
-  const saved = sbSettingGet('salary_calc') || {};
+  const saved = { ...(sbSettingGet('salary_calc') || {}), ..._salaryDirty };
   HC_FIELDS.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -3641,12 +3913,21 @@ function loadSalaryFields() {
   });
 }
 
-async function saveSalaryField(id) {
-  const saved = sbSettingGet('salary_calc') || {};
+// Saved shortly after the last keystroke (not one request per digit)
+let _salaryDirty = {}, _salaryTimer = null;
+function saveSalaryField(id) {
   const el = document.getElementById(id);
-  if (el) saved[id] = el.value;
-  await sbSettingSet('salary_calc', saved);
+  if (el) _salaryDirty[id] = el.value;
   calcSalary();
+  clearTimeout(_salaryTimer);
+  _salaryTimer = setTimeout(flushSalary, 700);
+}
+async function flushSalary() {
+  clearTimeout(_salaryTimer);
+  const changes = _salaryDirty;
+  if (!Object.keys(changes).length) return;
+  _salaryDirty = {};
+  if (!(await sbSettingUpdate('salary_calc', cur => ({ ...(cur || {}), ...changes })))) loadSalaryFields();
 }
 
 function calcSalary() {
@@ -3765,7 +4046,6 @@ function onYearChange() {
 // Expense modal
 // prefill: optional {cat, amount} (e.g. from "Encara no hi ha Llum aquest mes")
 function openAddModal(prefill) {
-  if (!canWrite()) return;
   state.editingId = null;
   document.getElementById('modalTitle').textContent = 'Afegir despesa';
   document.getElementById('f-delete').style.display = 'none';
@@ -3883,6 +4163,7 @@ function renderCatChips() {
   const el = document.getElementById('f-chips');
   if (!el) return;
   const cur = document.getElementById('f-cat').value;
+  document.getElementById('f-cat').dataset.prev = cur;
   el.innerHTML = topCategories(_expenseSign).map(c =>
     `<button type="button" class="chip ${c.id === cur ? 'on' : ''}" aria-pressed="${c.id === cur}" onclick="pickCat('${jsq(c.id)}')">${catIconHtml(c.id)}${esc(c.name)}</button>`).join('');
 }
@@ -3914,9 +4195,7 @@ function populateExpenseForm(exp) {
   mSel.innerHTML = MONTHS.map((m,i)=>`<option value="${i}" ${i===state.month?'selected':''}>${m}</option>`).join('');
   if(exp) mSel.value = exp.month;
   const ySel = document.getElementById('f-year');
-  const expYears = getAvailableYears();
-  const curY = new Date().getFullYear();
-  if (!expYears.includes(curY+1)) expYears.push(curY+1);
+  const expYears = exp ? yearOptions(exp.year) : yearOptions();
   ySel.innerHTML = expYears.map(y=>`<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
   if(exp) ySel.value = exp.year;
 }
@@ -3929,12 +4208,10 @@ function setSign(s) {
   document.getElementById('sign-pos').classList.toggle('on-pos', s === 1);
   document.getElementById('sign-neg').setAttribute('aria-pressed', s === -1);
   document.getElementById('sign-pos').setAttribute('aria-pressed', s === 1);
-  // Expense -> only non-income categories; Income -> income categories first
+  // The category type decides whether an entry is income or expense, so only offer the ones that match
   const catSel = document.getElementById('f-cat');
   const prev = catSel.value;
-  const list = s === 1
-    ? [...categories.filter(c => c.type === 'ingressos'), ...categories.filter(c => c.type !== 'ingressos')]
-    : categories.filter(c => c.type !== 'ingressos');
+  const list = categories.filter(c => (c.type === 'ingressos') === (s === 1));
   catSel.innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('') +
     '<option value="__new__" style="color:var(--accent);font-weight:600">+ Nova categoria...</option>';
   if ([...catSel.options].find(o => o.value === prev && o.value !== '__new__')) catSel.value = prev;
@@ -3944,6 +4221,7 @@ function setSign(s) {
   renderCatChips();
 }
 
+const QUEUED_MSG = 'Desat en aquest dispositiu. S\'enviarà quan torni la connexió';
 let _savingExpense = false;
 // keepOpen: "Desar i una altra" (keeps category, date and sign; clears amount and notes)
 async function saveExpense(keepOpen) {
@@ -3958,13 +4236,15 @@ async function saveExpense(keepOpen) {
   const dayVal = document.getElementById('f-day').value.trim();
   const day = dayVal ? parseInt(dayVal) : null;
   if (isNaN(amount) || amount<=0) { showToast('Posa un import vàlid','error'); return; }
-  if (day !== null && (isNaN(day) || day < 1 || day > 31)) { showToast('El dia ha de ser entre 1 i 31','error'); return; }
+  const dim = daysInMonth(year, month);
+  if (day !== null && (isNaN(day) || day < 1 || day > dim)) { showToast(`El dia ha de ser entre 1 i ${dim} (${MONTHS[month].toLowerCase()} ${year})`,'error'); return; }
   const pending = document.getElementById('f-pending').checked;
   const refund = hasRefundCol && document.getElementById('f-refund').checked;
   const rec = { year, month, day, cat, amount: Math.abs(amount), notes, pending, refund }; // stored positive; category type decides income vs expense
 
   // Duplicate check (skip when editing)
   const editingId = state.editingId;
+  if (editingId > 0 && !canWrite()) return;
   if (!editingId) {
     const existing = getMonthData(year, month).find(e =>
       e.cat === cat &&
@@ -3981,7 +4261,9 @@ Vols afegir-la igualment?`)) return;
 
   _savingExpense = true;
   try {
-    const ok = editingId ? await updateExpense(editingId, rec) : !!(await addExpense(rec));
+    const newId = editingId ? null : await addExpense(rec);
+    const ok = editingId ? await updateExpense(editingId, rec) : !!newId;
+    const queued = newId < 0;
     if (!ok) {
       showToast(_lastWriteWasDup
         ? 'Ja existeix un apunt idèntic (mateix mes, dia, categoria i import). Canvia el dia o les notes.'
@@ -3993,13 +4275,15 @@ Vols afegir-la igualment?`)) return;
     if (keepOpen && !editingId) {
       document.getElementById('f-amount').value = '';
       document.getElementById('f-notes').value = ''; updateNoteWarn();
+      document.getElementById('f-refund').checked = false;
+      document.getElementById('f-pending').checked = false;
       renderCatChips();
-      showToast('Despesa afegida. Pots afegir-ne una altra');
+      showToast(queued ? QUEUED_MSG : 'Despesa afegida. Pots afegir-ne una altra');
       document.getElementById('f-amount').focus();
       return;
     }
     closeModal('expenseModal');
-    showToast(editingId ? 'Despesa actualitzada' : 'Despesa afegida');
+    showToast(editingId ? 'Despesa actualitzada' : queued ? QUEUED_MSG : 'Despesa afegida');
   } finally {
     _savingExpense = false;
   }
@@ -4063,8 +4347,12 @@ async function deleteCat(id) {
     return;
   }
   const merch = Object.values(merchants).filter(m => m.cat === id).length;
-  if(!confirm('Eliminar categoria?' + (merch ? `\n${merch} comerços apunten a aquesta categoria i s'hauran de reassignar.` : ''))) return;
+  const rules = getRules().filter(r => r.cat === id).length;
+  if(!confirm('Eliminar categoria?' + (merch ? `\n${merch} comerços apunten a aquesta categoria: quan n'importis, et demanarà quina posar-hi.` : '') +
+    (rules ? `\nTambé s'${rules === 1 ? 'esborrarà la regla' : `esborraran les ${rules} regles`} que hi porten.` : ''))) return;
   if (!(await delCat(id))) return;
+  if (rules) await sbSettingUpdate('import_rules', cur => (Array.isArray(cur) ? cur : []).filter(r => r.cat !== id));
+  if (getBudgets()[id]) await sbSettingUpdate('budgets', cur => { const b = { ...(cur || {}) }; delete b[id]; return b; });
   refreshViews();
   showToast('Categoria eliminada');
 }
@@ -4072,7 +4360,43 @@ async function deleteCat(id) {
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
   if (id === 'expenseModal') state.editingId = null;
+  // An update was waiting for the window to be closed
+  if (_refreshWanted) setTimeout(() => { if (_refreshWanted && !anyModalOpen()) offlineMode ? reconnect() : refreshFromServer(true); }, 300);
 }
+
+// Closing from outside the window (background, Escape, back button) or from a cancel button:
+// asks first if there is work that would be lost. Returns false if it stays open.
+function requestClose(id) {
+  if (id === 'reviewModal') {
+    if (_importing) return false;
+    if (_reviewUnsaved && !confirm(`Vols descartar la importació? Encara no s'ha desat cap dels ${importedRows.length} moviments.`)) return false;
+    _reviewUnsaved = false;
+  }
+  closeModal(id);
+  return true;
+}
+const topModal = () => [...document.querySelectorAll('.modal-bg.open')].pop() || null; // same z-index: the last one is on top
+
+// Back button (Android) / back gesture: closes the open window instead of leaving the app.
+// While a window is open there is one extra history entry, which is what "back" consumes.
+let _backGuard = history.state?.desp === 'modal', _unwinding = false;
+function syncBackGuard() {
+  if (_unwinding) return;
+  if (topModal() && !_backGuard) { history.pushState({ desp: 'modal' }, ''); _backGuard = true; }
+  else if (!topModal() && _backGuard) { _unwinding = true; history.back(); }
+}
+window.addEventListener('popstate', () => {
+  if (!_backGuard) return;
+  _backGuard = false;
+  if (_unwinding) _unwinding = false;
+  else if (topModal()) requestClose(topModal().id);
+  syncBackGuard();
+});
+{
+  const watcher = new MutationObserver(syncBackGuard);
+  document.querySelectorAll('.modal-bg').forEach(m => watcher.observe(m, { attributes: true, attributeFilter: ['class'] }));
+}
+syncBackGuard();
 
 let _toastTimer = null;
 function showToast(msg, type) {
@@ -4088,13 +4412,13 @@ function showToast(msg, type) {
 // Close the top-most open modal with Escape
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  const open = [...document.querySelectorAll('.modal-bg.open')].pop();
-  if (open) closeModal(open.id);
+  const open = topModal();
+  if (open) requestClose(open.id);
 });
 
 // Close modals on bg click
 document.querySelectorAll('.modal-bg').forEach(bg=>{
-  bg.addEventListener('click', e=>{ if(e.target===bg) closeModal(bg.id); });
+  bg.addEventListener('click', e=>{ if(e.target===bg) requestClose(bg.id); });
 });
 
 
@@ -4142,20 +4466,10 @@ function openFormatConfig(editId) {
   document.getElementById('fmt-sample').value = fmt ? fmt.sample || '' : '';
   document.getElementById('fmtLineAssign').style.display = 'none';
   if (fmt && fmt.sample) {
-    document.getElementById('fmt-sample').dispatchEvent(new Event('input'));
-    // Restore saved assignments
-    setTimeout(() => {
-      _fmtSampleLines = fmt.lines ? fmt.lines.map((t, i) => ({
-        text: _fmtSampleLines[i]?.text || '',
-        type: t
-      })) : _fmtSampleLines;
-      if (fmt.lines) {
-        fmt.lines.forEach((t, i) => {
-          if (_fmtSampleLines[i]) _fmtSampleLines[i].type = t;
-        });
-        renderFmtLines();
-      }
-    }, 50);
+    parseFmtSample();
+    // Restore saved assignments (the sample may contain the block more than once)
+    if (fmt.lines?.length) _fmtSampleLines.forEach((l, i) => { l.type = fmt.lines[i % fmt.lines.length]; });
+    if (_fmtSampleLines.length) renderFmtLines();
   }
   document.getElementById('formatModal').classList.add('open');
 }
@@ -4171,6 +4485,8 @@ function parseFmtSample() {
   const prev = {};
   _fmtSampleLines.forEach(l => { prev[l.text] = l.type; });
   _fmtSampleLines = lines.map(t => ({ text: t, type: prev[t] || autoGuessType(t) }));
+  // Two amounts in a row: the second one is usually the balance
+  _fmtSampleLines.forEach((l, i) => { if (!prev[l.text] && l.type === 'amount' && _fmtSampleLines[i - 1]?.type === 'amount') l.type = 'skip'; });
   document.getElementById('fmtLineAssign').style.display = 'block';
   renderFmtLines();
 }
@@ -4201,17 +4517,28 @@ function cycleFmtLine(i) {
   renderFmtLines();
 }
 
+// A sample with several movements repeats the same block: [date,name,amount,date,name,amount] -> [date,name,amount]
+function basePattern(types) {
+  for (let p = 1; p <= types.length; p++) {
+    const b = types.slice(0, p);
+    if (b.includes('name') && b.filter(t => t === 'amount').length === 1 && types.every((t, i) => t === b[i % p])) return b;
+  }
+  return null;
+}
+
+function fmtProblem(types) {
+  if (!types.includes('name') || !types.includes('amount')) return 'Cal marcar NOM i IMPORT';
+  if (!basePattern(types)) return 'Hi ha més d\'un IMPORT per moviment: si n\'hi ha un que és el saldo, marca\'l com a IGNORAR';
+  return '';
+}
+
 function validateFmt() {
   const types = _fmtSampleLines.map(l => l.type);
-  const hasName   = types.includes('name');
-  const hasAmount = types.includes('amount');
   const valEl = document.getElementById('fmtValidation');
-  if (!hasName || !hasAmount) {
-    valEl.innerHTML = '<span style="color:var(--danger)">⚠ Cal marcar NOM i IMPORT</span>';
-  } else {
-    const blockSize = _fmtSampleLines.length;
-    valEl.innerHTML = `<span style="color:var(--income)">✓ Format vàlid — bloc de ${blockSize} línia${blockSize>1?'s':''}</span>`;
-  }
+  const problem = fmtProblem(types);
+  if (problem) { valEl.innerHTML = `<span style="color:var(--danger)">⚠ ${esc(problem)}</span>`; return; }
+  const size = basePattern(types).length, n = Math.ceil(types.length / size);
+  valEl.innerHTML = `<span style="color:var(--income)">✓ Format vàlid: ${size} ${size > 1 ? 'línies' : 'línia'} per moviment${n > 1 ? ` (${n} moviments a l'exemple)` : ''}</span>`;
 }
 
 async function saveFormat() {
@@ -4219,21 +4546,24 @@ async function saveFormat() {
   const name = document.getElementById('fmt-name').value.trim();
   if (!name) { showToast('Cal un nom pel format', 'error'); return; }
   const types = _fmtSampleLines.map(l => l.type);
-  if (!types.includes('name') || !types.includes('amount')) {
-    showToast('Cal marcar NOM i IMPORT', 'error'); return;
-  }
+  const problem = fmtProblem(types);
+  if (problem) { showToast(problem, 'error'); return; }
+  const lines = basePattern(types);
   const fmts = getBankFormats();
   const id = _editingFmtId || 'fmt_' + Date.now();
   const fmt = {
     id, name,
     sample: document.getElementById('fmt-sample').value,
-    lines: types,           // pattern: array of 'name'|'date'|'amount'|'skip'
-    blockSize: types.length
+    lines,                  // pattern: array of 'name'|'date'|'amount'|'skip'
+    blockSize: lines.length
   };
   const idx = fmts.findIndex(f => f.id === id);
   if (idx >= 0) fmts[idx] = fmt; else fmts.push(fmt);
+  if (currentUser) {
+    const { error } = await sb.from('bank_formats').upsert({ user_id: currentUser.id, fmt_id: id, name: fmt.name, block_size: fmt.blockSize, lines: fmt.lines, sample: fmt.sample||'' });
+    if (error) { showToast('No s\'ha pogut desar el format: ' + error.message, 'error'); return; }
+  }
   saveBankFormats(fmts);
-  if (currentUser) await sb.from('bank_formats').upsert({ user_id: currentUser.id, fmt_id: id, name: fmt.name, block_size: fmt.blockSize, lines: fmt.lines, sample: fmt.sample||'' });
   refreshFormatSelector();
   closeModal('formatModal');
   // Auto-select the saved format
@@ -4269,9 +4599,11 @@ function openFormatManager() {
 async function deleteFormat(id) {
   if (!canWrite()) return;
   if (!confirm('Eliminar aquest format?')) return;
-  const fmts = getBankFormats().filter(f => f.id !== id && !f.builtin);
-  saveBankFormats(fmts);
-  if (currentUser) await sb.from('bank_formats').delete().eq('fmt_id', id).eq('user_id', currentUser.id);
+  if (currentUser) {
+    const { error } = await sb.from('bank_formats').delete().eq('fmt_id', id).eq('user_id', currentUser.id);
+    if (error) { showToast('No s\'ha pogut eliminar: ' + error.message, 'error'); return; }
+  }
+  saveBankFormats(getBankFormats().filter(f => f.id !== id));
   refreshFormatSelector();
   openFormatManager();
 }
@@ -4280,8 +4612,9 @@ async function deleteFormat(id) {
 function parseWithCustomFormat(text, fmt) {
   const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
   const rows = [];
-  const bs = fmt.blockSize;
-  const pattern = fmt.lines; // ['name','date','amount','skip',...]
+  // ['name','date','amount','skip',...] — formats saved with two sample movements are reduced to one
+  const pattern = basePattern(fmt.lines || []) || fmt.lines || [];
+  const bs = pattern.length;
   const amtIdx  = pattern.indexOf('amount');
   const nameIdx = pattern.indexOf('name');
   const dateIdx = pattern.indexOf('date');
@@ -4323,10 +4656,7 @@ function openImportModal() {
   const mSel = document.getElementById('import-month');
   const ySel = document.getElementById('import-year');
   mSel.innerHTML = MONTHS.map((m,i) => `<option value="${i}" ${i===state.month?'selected':''}>${m}</option>`).join('');
-  const impYears = getAvailableYears();
-  const impCurY = new Date().getFullYear();
-  if (!impYears.includes(impCurY+1)) impYears.push(impCurY+1);
-  ySel.innerHTML = impYears.map(y => `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
+  ySel.innerHTML = yearOptions().map(y => `<option value="${y}" ${y===state.year?'selected':''}>${y}</option>`).join('');
   document.getElementById('importText').value = '';
   document.getElementById('import-format').value = 'auto';
   renderLastImportInfo();
@@ -4342,15 +4672,16 @@ async function saveLastImport(rows) {
   if (!rows.length) return;
   const max = Math.max(...rows.map(dateNum));
   const top = rows.filter(r => dateNum(r) === max);
-  const prev = sbSettingGet('last_import');
-  const prevNum = prev ? dateNum(prev) : -1;
-  if (prevNum > max) { await sbSettingSet('last_import', { ...prev, at: new Date().toISOString() }); return; }
-  const lines = (prevNum === max ? prev.lines || [] : []).slice();
-  top.forEach(r => {
-    const l = lastLine(r);
-    if (!lines.some(x => x.notes === l.notes && x.cat === l.cat && Math.abs(x.amount - l.amount) < 0.005 && x.refund === l.refund)) lines.push(l);
+  await sbSettingUpdate('last_import', prev => {
+    const prevNum = prev ? dateNum(prev) : -1, at = new Date().toISOString();
+    if (prevNum > max) return { ...prev, at };
+    const lines = (prevNum === max ? prev.lines || [] : []).slice();
+    top.forEach(r => {
+      const l = lastLine(r);
+      if (!lines.some(x => x.notes === l.notes && x.cat === l.cat && Math.abs(x.amount - l.amount) < 0.005 && x.refund === l.refund)) lines.push(l);
+    });
+    return { year: top[0].year, month: top[0].month, day: top[0].day || null, lines, at };
   });
-  await sbSettingSet('last_import', { year: top[0].year, month: top[0].month, day: top[0].day || null, lines, at: new Date().toISOString() });
 }
 
 // Before the first saved import: estimate from entries whose note is a known bank merchant
@@ -4428,20 +4759,46 @@ function isDateLine(s) {
          /^\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?$/.test(n) ||
          /^\d{4}-\d{2}-\d{2}$/.test(n);
 }
-function isAmountLine(s) {
-  const n = normText(s);
-  return /^-?[\d.,]+\s*[€E]/.test(n) || /^-?[\d.,]+\s*EUR/i.test(n);
-}
+function isAmountLine(s) { return /^[+\-−–]?\s*\d/.test(normText(s)) && parseAmount(s) !== null; }
 function parseDay(s) { return parseDateParts(s)?.day ?? null; }
+// "-1.234,56 €", "12.50 EUR", "−30,00 €", "12,50- €" -> number (null if there is no amount with its currency).
+// The currency must not be the start of a word: "LIDL 4512 ESPLUGUES" is not an amount.
 function parseAmount(s) {
-  const n = normText(s);
-  const m = n.match(/(-?[\d.,]+)\s*[€E]/);
+  let n = normText(s).replace(/[−–—]/g, '-');
+  if (/^[+-]?\s*\d{1,3}( \d{3})+([.,]\d{1,2})?\s*(€|E)/i.test(n)) n = n.replace(/(\d) (?=\d{3})/g, '$1'); // 1 234,56 €
+  const m = n.match(/([+-]?)\s*(\d[\d.,]*)(-?)\s*(?:€|(?:EUROS?|EUR|E)(?![\p{L}\d]))\s*(-?)/u);
   if (!m) return null;
-  return parseFloat(m[1].replace(/\./g,'').replace(',','.'));
+  const v = bankNumber(m[2]);
+  if (isNaN(v)) return null;
+  return m[1] === '-' || m[3] || (m[4] && m.index + m[0].length === n.length) ? -v : v;
+}
+// The last separator is the decimal one, unless it is followed by exactly 3 digits (thousands)
+function bankNumber(s) {
+  const i = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  if (i < 0) return parseFloat(s);
+  const int = s.slice(0, i).replace(/[.,]/g, ''), dec = s.slice(i + 1);
+  return parseFloat(dec.length === 3 && Number(int) ? int + dec : `${int || 0}.${dec || 0}`);
 }
 
 const ymKey = (y, m) => `${y}-${m}`;
 const ymLabel = (y, m) => `${MONTHS[m]} ${y}`;
+
+// Can this category be used for the line? It must exist, and money going out can't go to an income one
+function catFits(id, isPositive) {
+  const c = categories.find(x => x.id === id);
+  return !!c && (isPositive || c.type !== 'ingressos');
+}
+// Last category given to past entries whose note is the merchant name
+function pastCategories() {
+  const byNote = new Map();
+  [...allExpenses()].sort((a, b) => dateNum(b) - dateNum(a)).forEach(e => {
+    const k = normName(stripTags(e.notes));
+    if (!k) return;
+    const l = byNote.get(k) || [];
+    if (!l.includes(e.cat)) { l.push(e.cat); byNote.set(k, l); }
+  });
+  return (merchant, isPositive) => (byNote.get(normName(merchant)) || []).find(id => catFits(id, isPositive)) || '';
+}
 
 function analyzeImport() {
   const text = document.getElementById('importText').value.trim();
@@ -4474,17 +4831,17 @@ function analyzeImport() {
 
   // Assign category: known merchant -> its cat, else default variable cat
   const defaultCat = categories.find(c => c.id === 'altres')?.id || categories.find(c => c.type === 'variable')?.id || '';
-  const incomeCat = categories.find(c => c.id === 'nomina')?.id || categories.find(c => c.type === 'ingressos')?.id || 'nomina';
+  const incomeCat = categories.find(c => c.id === 'nomina')?.id || categories.find(c => c.type === 'ingressos')?.id || '';
+  const pastCat = pastCategories();
   importedRows = rows.map(r => {
-    const known = merchants[r.merchant];
-    const isSkip = known && known.cat === '__skip__';
-    let cat;
-    if (r.isPositive) cat = known && !isSkip ? known.cat : incomeCat;
-    else cat = known && !isSkip ? known.cat : defaultCat;
-    // Not known yet: a keyword rule may decide the category
-    let rule = !known ? findRule(r.merchant) : null;
-    if (rule && !r.isPositive && getCat(rule.cat).type === 'ingressos') rule = null;
-    if (rule) cat = rule.cat;
+    const mem = merchants[r.merchant];
+    const isSkip = mem?.cat === '__skip__';
+    // The remembered category only counts if it still exists and fits (a Bizum received as income
+    // says nothing about a Bizum sent): otherwise the line has to be reviewed
+    const known = !!mem && !isSkip && catFits(mem.cat, r.isPositive);
+    const stale = !!mem && !isSkip && !known;
+    const rule = known || isSkip ? null : findRule(r.merchant, r.isPositive);
+    const cat = known ? mem.cat : rule ? rule.cat : pastCat(r.merchant, r.isPositive) || (r.isPositive ? incomeCat : defaultCat);
     const parts = r.date ? parseDateParts(r.date) : null;
     const ym = useDates ? inferYearMonth(parts, importYear, importMonth) : { year: importYear, month: importMonth };
     return {
@@ -4497,15 +4854,18 @@ function analyzeImport() {
       cat,
       notes:      '',
       isPositive: r.isPositive,
-      wasKnown:   !!known && !isSkip,
+      wasKnown:   known,
       wasSkip:    isSkip,
+      wasStale:   stale ? (categories.find(c => c.id === mem.cat)?.name || 'una categoria eliminada') : '',
       ruleKw:     rule ? rule.kw : null
     };
   });
 
   closeModal('importModal');
   openReviewModal();
+  _reviewUnsaved = true;
 }
+let _reviewUnsaved = false; // review open and nothing saved yet
 
 function toggleSkipRow(i, skip) {
   const item = document.getElementById('review-'+i);
@@ -4525,21 +4885,21 @@ function updateRefundHint(i) {
 
 // ── Keyword rules: "si el nom conté LIDL → Menjar+super" ─────────────────────
 function getRules() { const r = sbSettingGet('import_rules'); return Array.isArray(r) ? r : []; }
-function findRule(merchant) {
+// The longest matching word wins; rules to a category that no longer exists (or doesn't fit) are ignored
+function findRule(merchant, isPositive) {
   const m = String(merchant || '').toUpperCase();
-  return getRules().filter(r => r && r.kw && r.cat && m.includes(r.kw)).sort((a, b) => b.kw.length - a.kw.length)[0] || null;
+  return getRules().filter(r => r && r.kw && m.includes(r.kw) && catFits(r.cat, isPositive)).sort((a, b) => b.kw.length - a.kw.length)[0] || null;
 }
 async function addRule(kw, cat) {
   kw = String(kw || '').trim().toUpperCase();
   if (kw.length < 3) { showToast('La paraula ha de tenir almenys 3 lletres', 'error'); return false; }
   if (!cat || cat === '__new__') { showToast('Tria una categoria', 'error'); return false; }
   if (!canWrite()) return false;
-  await sbSettingSet('import_rules', [...getRules().filter(r => r.kw !== kw), { kw, cat }]);
-  return true;
+  return sbSettingUpdate('import_rules', cur => [...(Array.isArray(cur) ? cur : []).filter(r => r.kw !== kw), { kw, cat }]);
 }
 async function deleteRule(kw) {
   if (!canWrite()) return;
-  await sbSettingSet('import_rules', getRules().filter(r => r.kw !== kw));
+  if (!(await sbSettingUpdate('import_rules', cur => (Array.isArray(cur) ? cur : []).filter(r => r.kw !== kw)))) return;
   renderRules();
   showToast('Regla eliminada');
 }
@@ -4550,7 +4910,7 @@ function renderRules() {
   el.innerHTML = rules.length ? rules.map(r => `
     <div class="merchant-row" data-kw="${esc(r.kw)}">
       <span class="merchant-name">conté «${esc(r.kw)}»</span>
-      <span style="display:flex;align-items:center;gap:8px;min-width:0">${catIconHtml(r.cat, 'sm')}<span>${esc(getCat(r.cat).name)}</span></span>
+      <span style="display:flex;align-items:center;gap:8px;min-width:0">${catIconHtml(r.cat, 'sm')}<span>${categories.some(c => c.id === r.cat) ? esc(getCat(r.cat).name) : '<span style="color:var(--danger)">categoria eliminada</span>'}</span></span>
       <button class="btn danger sm" onclick="deleteRule(this.closest('.merchant-row').dataset.kw)" aria-label="Eliminar la regla ${esc(r.kw)}">Treure</button>
     </div>`).join('') : '<p style="font-size:13px;color:var(--muted)">Encara no tens cap regla.</p>';
   const sel = document.getElementById('rule-cat');
@@ -4576,7 +4936,8 @@ function merchantKeyword(m) {
 function reviewRowHtml(r, i, ymList) {
   const skipChecked = r.wasSkip ? 'checked' : '';
   const badge = r.wasKnown ? '<span class="known-badge">★ conegut</span>'
-    : r.ruleKw ? `<span class="known-badge">regla «${esc(r.ruleKw)}»</span>` : '';
+    : r.ruleKw ? `<span class="known-badge">regla «${esc(r.ruleKw)}»</span>`
+    : r.wasStale ? `<span class="known-badge" style="color:var(--orange)">abans: ${esc(r.wasStale)}</span>` : '';
   return `
     <div class="review-item" id="review-${i}" style="${r.wasSkip ? 'opacity:0.45' : ''}">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
@@ -4598,7 +4959,8 @@ function reviewRowHtml(r, i, ymList) {
         </div>
       </div>
       <div class="review-selects" id="rv-selects-${i}" style="flex-wrap:wrap;${r.wasSkip ? 'display:none' : ''}">
-        <select id="rv-cat-${i}" aria-label="Categoria" style="flex:2;min-width:140px" onchange="handleCatSelect('rv-cat-${i}');updateRefundHint(${i})">
+        <select id="rv-cat-${i}" data-prev="${esc(r.cat)}" aria-label="Categoria" style="flex:2;min-width:140px" onchange="handleCatSelect('rv-cat-${i}');updateRefundHint(${i})">
+          ${catFits(r.cat, r.isPositive) ? '' : '<option value="" selected>Tria una categoria…</option>'}
           ${categories.filter(c => r.isPositive ? true : c.type !== 'ingressos').map(c =>
             `<option value="${esc(c.id)}" ${c.id === r.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
           <option value="__new__" style="color:var(--accent);font-weight:600">+ Nova categoria...</option>
@@ -4700,7 +5062,7 @@ function applyBulkCategory() {
   let n = 0;
   selectedRows().forEach(i => {
     const sel = document.getElementById('rv-cat-' + i);
-    if (sel && [...sel.options].some(o => o.value === cat)) { sel.value = cat; updateRefundHint(i); n++; }
+    if (sel && [...sel.options].some(o => o.value === cat)) { sel.value = sel.dataset.prev = cat; updateRefundHint(i); n++; }
     document.getElementById('rv-sel-' + i).checked = false;
   });
   updateBulk();
@@ -4719,16 +5081,30 @@ async function acceptRuleSuggestion(kw) {
   if (!(await addRule(kw, cat))) return;
   (window._ruleSuggestions[kw] || []).forEach(i => {
     const sel = document.getElementById('rv-cat-' + i);
-    if (sel && [...sel.options].some(o => o.value === cat)) { sel.value = cat; updateRefundHint(i); }
+    if (sel && [...sel.options].some(o => o.value === cat)) { sel.value = sel.dataset.prev = cat; updateRefundHint(i); }
   });
   document.getElementById('rv-sug-' + kw)?.remove();
   showToast(`Regla creada: «${kw}» → ${getCat(cat).name}`);
+}
+
+// What to remember about a merchant after importing a line. If it was known as income and this line is
+// money going out, keep the income category: each outgoing line will be asked for.
+function merchantMemory(r, cat) {
+  const mem = merchants[r.merchant];
+  const keep = !r.isPositive && mem && categories.find(c => c.id === mem.cat)?.type === 'ingressos';
+  return { cat: keep ? mem.cat : cat, count: (mem?.count || 0) + 1 };
 }
 
 let _importing = false;
 async function confirmImport() {
   if (_importing) return; // avoid double click => double import
   if (!canWrite()) return;
+  const missing = importedRows.findIndex((r, i) => !document.getElementById('rv-skip-' + i).checked && !document.getElementById('rv-cat-' + i).value);
+  if (missing >= 0) {
+    showToast('Falta triar la categoria d\'algun moviment', 'error');
+    document.getElementById('rv-cat-' + missing).focus();
+    return;
+  }
   const confirmBtn = document.getElementById('confirmImportBtn');
   _importing = true;
   confirmBtn.disabled = true;
@@ -4753,19 +5129,17 @@ async function doConfirmImport() {
   // existing entry can only "absorb" one imported line (two identical coffees the same
   // day in the extract are both real).
   const pools = {};
-  const takeDup = (y, m, cat, amount, day, refund) => {
-    const key = ymKey(y, m);
-    if (!pools[key]) pools[key] = [...getMonthData(y, m)];
-    const pool = pools[key];
-    const k = pool.findIndex(e =>
-      e.cat === cat && Math.abs(Math.abs(e.amount) - Math.abs(amount)) < 0.01 &&
-      (day == null || e.day === day) && !!e.refund === !!refund);
-    if (k < 0) return null;
-    return pool.splice(k, 1)[0];
+  const takeDup = (l, test) => {
+    const key = ymKey(l.y, l.m);
+    if (!pools[key]) pools[key] = [...getMonthData(l.y, l.m)];
+    const k = pools[key].findIndex(e => Math.abs(Math.abs(e.amount) - Math.abs(l.r.amount)) < 0.01 && test(e));
+    if (k < 0) return false;
+    pools[key].splice(k, 1);
+    return true;
   };
+  const moneyIn = e => getCat(e.cat).type === 'ingressos' || !!e.refund;
 
-  for (let i = 0; i < importedRows.length; i++) {
-    const r = importedRows[i];
+  const lines = importedRows.map((r, i) => {
     const skipEl = document.getElementById(`rv-skip-${i}`);
     const doSkip = skipEl ? skipEl.checked : (r._skipOverride || r.wasSkip);
     const catEl   = document.getElementById(`rv-cat-${i}`);
@@ -4776,14 +5150,30 @@ async function doConfirmImport() {
     const [y, m] = ymEl ? ymEl.value.split('-').map(Number) : [r.year, r.month];
     const refund = isRefundRow(r, cat);
     uiValues[i] = { cat, notes, year: y, month: m, refund };
+    return { i, r, y, m, cat, notes, refund, doSkip, dup: false };
+  });
+  const active = lines.filter(l => !l.doSkip && l.cat && l.cat !== '__new__');
+  // First the ones in the same category...
+  active.forEach(l => { l.dup = takeDup(l, e => e.cat === l.cat && (!l.r.day || e.day === l.r.day) && !!e.refund === l.refund); });
+  // ...then the same bank movement (day, amount and name) that was moved to another category
+  active.filter(l => !l.dup && l.r.day).forEach(l => {
+    const names = [normName(l.r.merchant), normName(stripTags(l.notes))].filter(Boolean);
+    l.dup = takeDup(l, e => e.day === l.r.day && names.includes(normName(stripTags(e.notes))) && (!hasRefundCol || moneyIn(e) === l.r.isPositive));
+  });
+
+  for (const { i, r, y, m, cat, notes, refund, doSkip, dup } of lines) {
     if (doSkip) {
-      merchants[r.merchant] = { cat: '__skip__', count: (merchants[r.merchant]?.count || 0) + 1 };
-      touchedMerchants.add(r.merchant);
+      // Skipping one line doesn't erase the category we already know for that merchant
+      const mem = merchants[r.merchant];
+      if (!mem || !categories.some(c => c.id === mem.cat)) {
+        merchants[r.merchant] = { cat: '__skip__', count: (mem?.count || 0) + 1 };
+        touchedMerchants.add(r.merchant);
+      }
       rowStatus.push('skipped_manual');
       continue;
     }
     if (!cat || cat === '__new__') { rowStatus.push('skipped_manual'); continue; }
-    if (takeDup(y, m, cat, r.amount, r.day || null, refund)) { rowStatus.push('dup'); dupIdxs.push(i); continue; }
+    if (dup) { rowStatus.push('dup'); dupIdxs.push(i); continue; }
     toInsert.push({ idx: i, rec: {
       user_id: currentUser.id,
       ...expenseRow({ year: y, month: m, day: r.day || null, cat, amount: r.amount, notes, pending: false, refund })
@@ -4801,13 +5191,14 @@ async function doConfirmImport() {
   toInsert.forEach(x => {
     if (insertedRecs.has(x.rec)) {
       saved++;
-      const m = importedRows[x.idx].merchant;
-      merchants[m] = { cat: x.rec.cat, count: (merchants[m]?.count || 0) + 1 };
-      touchedMerchants.add(m);
+      const r = importedRows[x.idx];
+      merchants[r.merchant] = merchantMemory(r, x.rec.cat);
+      touchedMerchants.add(r.merchant);
     } else {
       rowStatus[x.idx] = ins.dupRecs.has(x.rec) ? 'dup_db' : 'error';
     }
   });
+  _reviewUnsaved = false;
   if (ins.error) showToast('Error important: ' + ins.error.message + (saved ? ` (${saved} ja guardades)` : ''), 'error');
   await saveMerchants([...touchedMerchants]);
   refreshViews();
@@ -4909,6 +5300,7 @@ function openDupDetail(idx) {
   catSel.innerHTML = categories.filter(c => r.isPositive ? true : c.type!=='ingressos')
     .map(c => `<option value="${esc(c.id)}" ${c.id===r.cat?'selected':''}>${esc(c.name)}</option>`).join('') +
     '<option value="__new__" style="color:var(--accent);font-weight:600">+ Nova categoria...</option>';
+  catSel.dataset.prev = catSel.value;
   catSel.onchange = () => handleCatSelect('dup-cat');
 
   // Populate notes (remembered from previous open, or merchant name)
@@ -4950,8 +5342,7 @@ async function importDupRow() {
 
   const newId = await addExpense({ year: r.year, month: r.month, day: r.day||null, cat, amount: Math.abs(r.amount), notes, refund: isRefundRow(r, cat) });
   if (!newId) { r._forceImport = false; showToast(_lastWriteWasDup ? 'La base de dades no permet un apunt idèntic a un que ja existeix' : 'Error en guardar', 'error'); return; }
-  const existing = merchants[r.merchant];
-  await putMerchant({ name: r.merchant, cat, count: (existing?.count || 0) + 1 });
+  await putMerchant({ name: r.merchant, ...merchantMemory(r, cat) });
   await saveLastImport([{ year: r.year, month: r.month, day: r.day || null, cat, amount: Math.abs(r.amount), notes, refund: isRefundRow(r, cat) }]);
   refreshViews();
 
@@ -5051,25 +5442,92 @@ function initSearchFilters() {
   if ([...cSel.options].some(o => o.value === pc)) cSel.value = pc;
 }
 
+// Amount typed in the search box ("12,5", "12.50", "1.234,56 €") as the start of "1234.56"; '' if it isn't one
+function searchAmount(q) {
+  const s = q.replace(/\s|€/g, '');
+  if (!/^\d[\d.,]*$/.test(s)) return '';
+  if (s.includes(',')) return s.replace(/\./g, '').replace(',', '.');
+  return /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s;
+}
+
 function searchResults() {
-  const q = (document.getElementById('s-text')?.value || '').trim().toLowerCase();
+  const q = normName(document.getElementById('s-text')?.value); // no accents, lower case
   const yr = document.getElementById('s-year')?.value;
   const cat = document.getElementById('s-cat')?.value;
   const type = document.getElementById('s-type')?.value;
-  const qNum = q.replace(/\s|€/g, '').replace(/\./g, '').replace(',', '.');
+  const amtStart = searchAmount(q), catNames = new Map(categories.map(c => [c.id, normName(c.name)]));
   return allExpenses().filter(e => {
     if (yr && String(e.year) !== yr) return false;
     if (cat && e.cat !== cat) return false;
     const ct = getCat(e.cat).type;
     if (type === 'refund' ? !e.refund : type === 'pending' ? !e.pending : (type && ct !== type)) return false;
     if (!q) return true;
-    if ((e.notes || '').toLowerCase().includes(q) || getCat(e.cat).name.toLowerCase().includes(q)) return true;
-    if (qNum && !isNaN(parseFloat(qNum))) {
-      const amt = Math.abs(e.amount).toFixed(2);
-      return amt.startsWith(qNum) || amt === parseFloat(qNum).toFixed(2);
-    }
-    return false;
+    if (normName(e.notes).includes(q) || (catNames.get(e.cat) ?? normName(e.cat)).includes(q)) return true;
+    return !!amtStart && Math.abs(e.amount).toFixed(2).startsWith(amtStart);
   }).sort((a, b) => (b.year - a.year) || (b.month - a.month) || ((b.day || 0) - (a.day || 0)));
+}
+
+// ── Change the category of every search result ───────────────────────────────
+let _bulkCatIds = [];
+function openBulkCat() {
+  if (!canWrite()) return;
+  _bulkCatIds = searchResults().map(e => e.id);
+  if (!_bulkCatIds.length) { showToast('Cap resultat per canviar', 'error'); return; }
+  document.getElementById('bc-info').textContent = `La cerca té ${_bulkCatIds.length} ${_bulkCatIds.length === 1 ? 'moviment' : 'moviments'}.`;
+  document.getElementById('bc-cat').innerHTML = '<option value="">Tria una categoria…</option>' + categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  updateBulkCat();
+  document.getElementById('bulkCatModal').classList.add('open');
+}
+// Entries that would change. An expense can't become income (or the other way round) just by moving it.
+function bulkCatItems(cat) {
+  const inc = getCat(cat).type === 'ingressos';
+  const list = _bulkCatIds.map(findExpense).filter(e => e && e.cat !== cat);
+  const items = list.filter(e => (getCat(e.cat).type === 'ingressos') === inc);
+  return { items, wrong: list.length - items.length };
+}
+function updateBulkCat() {
+  const cat = document.getElementById('bc-cat').value, btn = document.getElementById('bc-save');
+  const { items, wrong } = cat ? bulkCatItems(cat) : { items: [], wrong: 0 };
+  const inc = getCat(cat).type === 'ingressos';
+  document.getElementById('bc-count').textContent = !cat ? '' :
+    (items.length ? `Es ${items.length === 1 ? 'canviarà 1 moviment' : `canviaran ${items.length} moviments`}.` : 'No hi ha res a canviar.') +
+    (wrong ? ` ${wrong} ${inc ? (wrong === 1 ? 'despesa es queda' : 'despeses es queden') : (wrong === 1 ? 'ingrés es queda' : 'ingressos es queden')} com ara.` : '');
+  btn.disabled = !items.length;
+}
+// Returns the ids moved to `cat`
+async function moveToCat(items, cat) {
+  const done = [];
+  for (const e of items.filter(x => x.id < 0)) if (await updateExpense(e.id, { ...e, cat })) done.push(e.id);
+  const ids = items.filter(x => x.id > 0).map(x => x.id);
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const { data, error } = await sb.from('expenses').update({ cat }).in('id', chunk).eq('user_id', currentUser.id).select('id');
+    if (!error) { (data || []).forEach(r => { findExpense(r.id).cat = cat; done.push(r.id); }); continue; }
+    if (!isDupError(error)) { showToast('Error canviant la categoria: ' + error.message, 'error'); break; }
+    // An identical entry already exists in the new category: change the others one by one
+    for (const id of chunk) if (await updateExpense(id, { ...findExpense(id), cat })) done.push(id);
+  }
+  return done;
+}
+async function applyBulkCat() {
+  const cat = document.getElementById('bc-cat').value, btn = document.getElementById('bc-save');
+  if (!cat || !canWrite()) return;
+  const { items } = bulkCatItems(cat), before = new Map(items.map(e => [e.id, e.cat]));
+  btn.disabled = true; btn.textContent = 'Canviant…';
+  let done;
+  try { done = await moveToCat(items, cat); } finally { btn.textContent = 'Canviar'; }
+  closeModal('bulkCatModal');
+  refreshViews();
+  if (!done.length) { if (_lastWriteWasDup) showToast('Ja hi ha apunts idèntics en aquella categoria', 'error'); return; }
+  const left = items.length - done.length;
+  showSnackbar(`${done.length} ${done.length === 1 ? 'moviment canviat' : 'moviments canviats'} a ${getCat(cat).name}${left ? ` · ${left} no` : ''}`, 'Desfer', async () => {
+    const byCat = {};
+    done.forEach(id => { const e = findExpense(id); if (e) (byCat[before.get(id)] = byCat[before.get(id)] || []).push(e); });
+    let n = 0;
+    for (const [old, list] of Object.entries(byCat)) n += (await moveToCat(list, old)).length;
+    refreshViews();
+    if (n === done.length) showToast('Categories recuperades');
+  });
 }
 
 function renderSearch() {
@@ -5088,7 +5546,7 @@ function renderSearch() {
   tbody.innerHTML = res.slice(0, LIMIT).map(e => `
     <tr class="${e.pending ? 'is-pending' : ''}">
       <td style="font-family:var(--font-num);font-size:12px;white-space:nowrap;color:var(--muted)">${e.day ? String(e.day).padStart(2,'0') + '/' : ''}${String(e.month + 1).padStart(2,'0')}/${e.year}</td>
-      <td><span class="cat-badge cat-badge-link" onclick="openDetail('${jsq(e.cat)}',${e.month},${e.year})">${esc(getCat(e.cat).name)}</span>${e.pending ? '<span class="pending-badge">no compta</span>' : ''}</td>
+      <td><span class="cat-badge cat-badge-link" onclick="openDetail('${jsq(e.cat)}',${e.month},${e.year})">${esc(getCat(e.cat).name)}</span>${e.pending ? '<span class="pending-badge">no compta</span>' : ''}${e.queued ? '<span class="pending-badge tx-queued">per enviar</span>' : ''}</td>
       <td class="amount-cell" style="white-space:nowrap">${amountHtml(e)}</td>
       <td class="notes-cell" title="${esc(e.notes)}">${esc(stripTags(e.notes)) || (getTags(e.notes).length ? '' : '—')}${tagsHtml(e.notes)}</td>
       <td><div class="action-cell">
@@ -5162,18 +5620,19 @@ function applyThemeLabel() {
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeLabel); } catch(e) {}
 
 // ============================================================
-// OFFLINE (read-only) MODE
+// OFFLINE MODE
 // ============================================================
 // After every successful load the data is kept in a local snapshot so the app can
-// still be opened without connection (read-only). It is deleted on logout.
+// still be opened without connection. There, new entries can be added (see OUTBOX); everything
+// else is read-only. It is deleted on logout.
 const LS_SNAPSHOT = 'desp_offline_snapshot';
 let offlineMode = false;
 
 function saveSnapshot() {
   if (!currentUser || offlineMode) return;
   lsSet(LS_SNAPSHOT, {
-    uid: currentUser.id, email: currentUser.email || '', savedAt: new Date().toISOString(),
-    categories, merchants, expenses: allExpenses(), settings: _settingsCache, formats: lsGet(LS_FORMATS) || []
+    uid: currentUser.id, email: currentUser.email || '', savedAt: new Date().toISOString(), hasRefundCol,
+    categories, merchants, expenses: allExpenses().filter(e => !e.queued), settings: _settingsCache, formats: lsGet(LS_FORMATS) || []
   });
 }
 let _snapTimer = null;
@@ -5187,28 +5646,22 @@ function loadSnapshot(uid) {
   expenses = {};
   (s.expenses || []).forEach(pushExpenseLocal);
   _settingsCache = s.settings || {};
+  hasRefundCol = !!s.hasRefundCol;
   return s;
 }
 
 // Block any write while offline. Returns true when writing is allowed.
 function canWrite() {
   if (!offlineMode) return true;
-  showToast('Sense connexió: mode només lectura', 'error');
+  showToast('Sense connexió només pots afegir moviments nous', 'error');
   return false;
-}
-
-function showOfflineBanner(s) {
-  const diag = document.getElementById('diag');
-  const when = s?.savedAt ? new Date(s.savedAt).toLocaleString('ca-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '?';
-  diag.style.display = 'block';
-  diag.style.background = 'var(--warn-bg)';
-  diag.style.color = 'var(--warn-text)';
-  diag.innerHTML = `⚡ Sense connexió — mode només lectura (dades del ${esc(when)}). <a href="#" onclick="location.reload();return false" style="color:inherit;font-weight:700">Reintentar</a>`;
 }
 
 function enterOfflineMode(s) {
   offlineMode = true;
+  _offlineSince = s?.savedAt ? new Date(s.savedAt).toLocaleString('ca-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
   if (!currentUser) currentUser = { id: s.uid, email: s.email };
+  mergeOutbox();
   applyCategoryOrder();
   state.month = new Date().getMonth();
   state.year = new Date().getFullYear();
@@ -5216,7 +5669,12 @@ function enterOfflineMode(s) {
   initAnalysisSelectors();
   showApp();
   refreshViews();
-  showOfflineBanner(s);
+  updateSyncBar();
+}
+// The saved copy, if it belongs to the session kept on this device (nobody logged out)
+function ownSnapshot() {
+  const s = lsGet(LS_SNAPSHOT), uid = lsGet(LS_AUTH)?.user?.id;
+  return s && uid && s.uid === uid ? s : null;
 }
 
 function openOfflineFromLogin() {
@@ -5229,6 +5687,206 @@ function updateLoginOfflineOption() {
   if (!el) return;
   const s = lsGet(LS_SNAPSHOT);
   el.style.display = (s && !navigator.onLine) ? '' : 'none';
+}
+
+// ============================================================
+// OUTBOX: entries added without connection, sent when it comes back
+// ============================================================
+// Kept in localStorage per user: { tid, rec, sent, del }
+//   tid   negative temporary id
+//   sent  { rec, base } when an attempt got no answer: it may have reached the database. Before trying
+//         again we look there for more identical rows than the `base` ones that already existed.
+//   del   deleted by the user while `sent` was still in doubt
+const _sentIds = new Map(); // temporary id -> final id
+const outboxKey = () => 'desp_outbox_' + (currentUser?.id || '');
+function getOutbox() { return currentUser ? (lsGet(outboxKey()) || []) : []; }
+function setOutbox(items) {
+  if (items.length) return lsSet(outboxKey(), items);
+  localStorage.removeItem(outboxKey());
+  return true;
+}
+function patchOutbox(tid, changes) { return setOutbox(getOutbox().map(x => x.tid === tid ? { ...x, ...changes } : x)); }
+
+function plainRec(r) {
+  return { year: r.year, month: r.month, day: r.day || null, cat: r.cat, amount: Math.abs(r.amount), notes: r.notes || '', pending: !!r.pending, refund: !!r.refund };
+}
+function sameRec(a, b) {
+  const x = plainRec(a), y = plainRec(b);
+  return Math.abs(x.amount - y.amount) < 0.005 && ['year','month','day','cat','notes','pending','refund'].every(k => x[k] === y[k]);
+}
+const localTwins = rec => getMonthData(rec.year, rec.month).filter(e => !e.queued && sameRec(e, rec)).length;
+// Identical rows in the database, oldest first (null = no answer)
+async function remoteTwins(rec) {
+  const { data, error } = await sb.from('expenses').select('*').eq('user_id', currentUser.id)
+    .eq('year', rec.year).eq('month', rec.month).eq('cat', rec.cat).order('id', { ascending: true });
+  return error ? null : data.map(rowToExpense).filter(e => sameRec(e, rec));
+}
+
+function queueExpense(rec, sent) {
+  const items = getOutbox(), r = plainRec(rec);
+  let tid = -Date.now();
+  while (items.some(x => x.tid === tid) || _sentIds.has(tid)) tid--;
+  if (!setOutbox([...items, { tid, rec: r, sent }])) { showToast('No hi ha prou espai al dispositiu per desar-lo', 'error'); return null; }
+  pushExpenseLocal({ id: tid, ...r, queued: true });
+  updateSyncBar();
+  return tid;
+}
+// Show the entries still to be sent together with the loaded ones
+function mergeOutbox() {
+  getOutbox().filter(x => !x.del).forEach(x => pushExpenseLocal({ id: x.tid, ...x.rec, queued: true }));
+}
+async function updateQueued(tid, rec) {
+  if (_syncPromise) await _syncPromise;
+  if (_sentIds.has(tid)) return updateExpense(_sentIds.get(tid), rec);
+  if (!getOutbox().some(x => x.tid === tid) || !patchOutbox(tid, { rec: plainRec(rec), error: null })) return false;
+  removeExpenseLocal(tid);
+  pushExpenseLocal({ id: tid, ...plainRec(rec), queued: true });
+  return true;
+}
+async function removeQueued(tid) {
+  if (_syncPromise) await _syncPromise;
+  if (_sentIds.has(tid)) return removeExpense(_sentIds.get(tid));
+  const it = getOutbox().find(x => x.tid === tid);
+  if (!it) return false;
+  if (it.sent) patchOutbox(tid, { del: true });
+  else setOutbox(getOutbox().filter(x => x.tid !== tid));
+  removeExpenseLocal(tid);
+  updateSyncBar();
+  return true;
+}
+// The entry is settled: take it out of the outbox and put the final row (if any) in its place
+function finishQueued(tid, exp) {
+  setOutbox(getOutbox().filter(x => x.tid !== tid));
+  removeExpenseLocal(tid);
+  if (!exp) return;
+  _sentIds.set(tid, exp.id);
+  if (!allExpenses().some(e => e.id === exp.id)) pushExpenseLocal(exp);
+}
+
+let _syncPromise = null;
+function syncOutbox() {
+  if (_syncPromise) return _syncPromise;
+  if (offlineMode || !currentUser || !getOutbox().length) return Promise.resolve();
+  // One tab at a time: two of them must not send the same entries
+  const p = navigator.locks ? navigator.locks.request('desp-outbox', sendOutbox) : sendOutbox();
+  _syncPromise = p.catch(e => console.error('outbox:', e)).finally(() => { _syncPromise = null; updateSyncBar(); });
+  updateSyncBar();
+  return _syncPromise;
+}
+async function sendOutbox() {
+  const uid = currentUser.id;
+  let ok = 0, dup = 0;
+  for (const { tid } of getOutbox()) {
+    if (currentUser?.id !== uid) return;
+    const it = getOutbox().find(x => x.tid === tid);
+    if (!it || (it.rec.refund && !hasRefundCol)) continue;
+    let base = localTwins(it.rec);
+    if (it.sent) {
+      const rows = await remoteTwins(it.sent.rec);
+      if (!rows) break;
+      if (rows.length > it.sent.base) { // the first attempt did arrive
+        let row = rows[rows.length - 1];
+        if (it.del) {
+          const { error } = await sb.from('expenses').delete().eq('id', row.id).eq('user_id', uid);
+          if (error) break;
+          row = null;
+        } else if (!sameRec(it.rec, it.sent.rec)) {
+          const { data, error } = await sb.from('expenses').update(expenseRow(it.rec)).eq('id', row.id).eq('user_id', uid).select();
+          if (error || !data?.length) break;
+          row = rowToExpense(data[0]);
+        }
+        finishQueued(tid, row);
+        if (row) ok++;
+        continue;
+      }
+      if (it.del) { finishQueued(tid, null); continue; }
+      if (sameRec(it.rec, it.sent.rec)) base = rows.length;
+    }
+    patchOutbox(tid, { sent: { rec: it.rec, base }, error: null });
+    const { data, error, status } = await sb.from('expenses').insert({ user_id: uid, ...expenseRow(it.rec) }).select();
+    if (!error && data?.length) { finishQueued(tid, rowToExpense(data[0])); ok++; }
+    else if (isDupError(error)) { finishQueued(tid, null); dup++; }
+    else if (isNetworkError(error, status)) break;
+    else patchOutbox(tid, { sent: null, error: error?.message || 'error' }); // rejected: stays in the list
+  }
+  if (!ok && !dup) return;
+  refreshViews();
+  showToast([ok ? `${ok} ${ok === 1 ? 'moviment enviat' : 'moviments enviats'}` : '',
+    dup ? `${dup} ja ${dup === 1 ? 'existia' : 'existien'} (${dup === 1 ? 'idèntic' : 'idèntics'})` : ''].filter(Boolean).join(' · '));
+}
+
+// Bar at the top: offline, or entries waiting to be sent
+function updateSyncBar() {
+  const el = document.getElementById('syncBar');
+  if (!el) return;
+  const items = getOutbox(), n = items.length;
+  const count = `${n} ${n === 1 ? 'moviment' : 'moviments'} per enviar`;
+  let html = '';
+  if (offlineMode) {
+    html = `<span><b>Sense connexió</b>${_offlineSince ? ` · dades del ${esc(_offlineSince)}` : ''}${n ? ` · <b>${count}</b>` : ''}<br>
+      <small>Pots afegir moviments: s'enviaran quan torni la connexió.</small></span>
+      ${_needsLogin ? '<button class="btn sm" onclick="showLogin()">Entrar</button>' : '<button class="btn sm ghost" onclick="reconnect(true)">Reintentar</button>'}`;
+  } else if (n) {
+    const err = items.find(x => x.error)?.error;
+    html = `<span><b>${count}</b>${err ? `<br><small>${esc(err)}</small>` : ''}</span>
+      <button class="btn sm ghost" onclick="syncOutbox()" ${_syncPromise ? 'disabled' : ''}>${_syncPromise ? 'Enviant…' : 'Enviar ara'}</button>`;
+  }
+  el.innerHTML = html;
+  el.style.display = html ? '' : 'none';
+}
+
+// ============================================================
+// KEEPING UP TO DATE (other devices, connection back)
+// ============================================================
+let _lastLoad = 0, _refreshing = null, _refreshWanted = false, _reconnecting = false, _needsLogin = false, _offlineSince = '';
+const anyModalOpen = () => !!document.querySelector('.modal-bg.open');
+// Fields that a re-render would overwrite while they are being edited
+const isEditingInline = () => !!document.activeElement?.closest?.('#catTable, #tab-historic, #merchantsContainer') && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
+
+// Reload silently when coming back to the app: another device may have changed something
+async function refreshFromServer(force) {
+  if (!currentUser || offlineMode) return;
+  if (!force && Date.now() - _lastLoad < 60000) return;
+  if (anyModalOpen() || isEditingInline() || _writing) { _refreshWanted = true; return; }
+  if (_refreshing) return _refreshing;
+  _refreshWanted = false;
+  _refreshing = (async () => {
+    try {
+      await syncOutbox();
+      if (await loadAll({ background: true })) refreshViews();
+      else _refreshWanted = true;
+    } catch(e) { console.warn('refresh:', e.message); }
+    finally { _refreshing = null; }
+  })();
+  return _refreshing;
+}
+
+// Leave offline mode as soon as the data can be loaded again
+async function reconnect(manual) {
+  if (!offlineMode || _reconnecting) return;
+  if (anyModalOpen()) { _refreshWanted = true; return; }
+  _reconnecting = true;
+  const fail = () => { if (manual) showToast('Encara no hi ha connexió', 'error'); };
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data?.session) {
+      if (lsGet(LS_AUTH)) return fail(); // still there: it just could not be renewed
+      _needsLogin = true;
+      return;
+    }
+    currentUser = data.session.user;
+    await loadAll();
+    offlineMode = false;
+    refreshViews();
+    showToast('Connexió recuperada');
+    await syncOutbox();
+  } catch(e) { fail(); }
+  finally { _reconnecting = false; updateSyncBar(); }
+}
+
+function catchUp() {
+  if (document.visibilityState !== 'visible') return;
+  if (offlineMode) reconnect(); else { syncOutbox(); refreshFromServer(); }
 }
 
 // ============================================================
@@ -5254,6 +5912,7 @@ async function onAuthChange(session) {
   if (session?.user) {
     currentUser = session.user;
     offlineMode = false;
+    _needsLogin = false;
     updateUserNameBtn();
     diag.textContent = 'Carregant dades...';
     diag.style.display = 'block';
@@ -5270,22 +5929,19 @@ async function onAuthChange(session) {
 
     try {
       await loadAll();
-      await loadUserSettings();
-      await detectRefundColumn();
-      applyCategoryOrder();
       clearTimeout(timeout);
       state.month = new Date().getMonth();
       state.year = new Date().getFullYear();
       updateUserNameBtn();
-      renderMonthTabs();
-      renderCards();
-      renderTable();
-      renderMonthBar();
       initAnalysisSelectors();
+      refreshViews();
       checkBackupReminder();
       saveSnapshot();
       diag.style.display = 'none';
       showApp();
+      if (_recovering) { _recovering = false; openPasswordModal(true); }
+      updateSyncBar();
+      syncOutbox();
       if (btn) { btn.innerHTML = 'Entrar'; btn.disabled = false; }
     } catch(err) {
       clearTimeout(timeout);
@@ -5298,8 +5954,13 @@ async function onAuthChange(session) {
       diag.textContent = 'ERROR carregant dades: ' + err.message;
     }
   } else {
+    // No session but it is still stored: it could not be renewed for lack of connection
+    const snap = ownSnapshot();
+    if (snap && !offlineMode) { currentUser = null; loadSnapshot(); enterOfflineMode(snap); return; }
     currentUser = null;
+    offlineMode = false;
     expenses = {}; categories = []; merchants = {};
+    updateSyncBar();
     showLogin();
     if (btn) { btn.innerHTML = 'Entrar'; btn.disabled = false; }
   }
@@ -5307,8 +5968,9 @@ async function onAuthChange(session) {
 
 // Remove everything this user left on the device (called on explicit logout)
 function clearLocalUserData() {
+  clearTimeout(_snapTimer);
   _settingsCache = {};
-  [...SB_SETTINGS_KEYS, LS_FORMATS, LS_SNAPSHOT].forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
+  [...SB_SETTINGS_KEYS, LS_FORMATS, LS_SNAPSHOT, outboxKey(), 'user_display_name'].forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
 }
 
 // Gentle reminder to download a backup at least once a month
@@ -5324,6 +5986,7 @@ function checkBackupReminder() {
 }
 
 let _authHandled = false;
+let _recovering = false; // came from the password recovery link
 
 async function init() {
   applyThemeLabel();
@@ -5332,22 +5995,39 @@ async function init() {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW:', e.message));
   }
-  window.addEventListener('online', () => {
-    updateLoginOfflineOption();
-    if (offlineMode) {
-      const diag = document.getElementById('diag');
-      diag.innerHTML = '✓ Connexió recuperada. <a href="#" onclick="location.reload();return false" style="color:inherit;font-weight:700">Tornar a carregar</a>';
-    }
-  });
+  window.addEventListener('online', () => { updateLoginOfflineOption(); catchUp(); });
   window.addEventListener('offline', updateLoginOfflineOption);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSalary();
+    catchUp();
+  });
+  window.addEventListener('focus', catchUp);
+  // Another tab sent (or added) entries
+  window.addEventListener('storage', e => { if (currentUser && e.key === outboxKey()) refreshFromServer(true); });
+  setInterval(() => {
+    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (offlineMode) reconnect();
+    else if (getOutbox().length) syncOutbox();
+    else if (_refreshWanted) refreshFromServer(true);
+  }, 30000);
 
-  // Show login initially
+  // Show login initially, or the saved copy right away if there is no connection
   showLogin();
+  if (_authHash.get('error')) {
+    document.getElementById('login-error').textContent = 'L\'enllaç ha caducat o ja s\'ha fet servir. Demana\'n un altre amb «He oblidat la contrasenya».';
+  }
+  const snap = !navigator.onLine && ownSnapshot();
+  if (snap) { _authHandled = true; loadSnapshot(); enterOfflineMode(snap); }
 
   // Use ONLY onAuthStateChange — it fires immediately with existing session.
   // NB: supabase-js can deadlock if other supabase calls are awaited inside this
   // callback, so the real work is deferred with setTimeout.
   sb.auth.onAuthStateChange((_event, session) => {
+    if (_event === 'PASSWORD_RECOVERY') {
+      // If the app is already open show the form now; if not, onAuthChange does it after loading
+      if (currentUser && !document.getElementById('loginScreen').classList.contains('visible')) setTimeout(() => openPasswordModal(true), 0);
+      else _recovering = true;
+    }
     if (!_authHandled || _event === 'SIGNED_OUT') {
       _authHandled = true;
       setTimeout(() => onAuthChange(session), 0);
