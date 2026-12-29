@@ -26,7 +26,8 @@ Aplicació web (PWA) per portar les despeses personals. Un sol `index.html` + Su
   previsió de final de mes (el que portes + el que sols gastar a partir d'avui); avisos de pressupost i de despeses fixes que falten; moviments agrupats per
   dia (toca'ls per editar; en esborrar, «Desfer»)
 - **Resum:** l'any (resum, categories i gràfics), comparar anys (el mateix període si un és l'any en curs)
-  i historial de nòmines
+  i historial de nòmines. A l'historial, des del juliol del 2026 cada línia és el mes de la nòmina: la que
+  s'apunta amb data de l'1 de gener surt a desembre. En rosa, les previsions, que deixen pas al valor real
 - **Evolució d'una categoria:** 12 mesos amb el pressupost, mitjana, comparació amb l'any anterior i on
   gastes més
 - **Importació d'extractes:** cada moviment va al mes de la seva data; els comerços coneguts queden

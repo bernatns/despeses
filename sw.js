@@ -2,7 +2,7 @@
 // - The app itself (index.html): network first, cached copy as fallback (updates arrive immediately)
 // - Versioned CDN files (supabase-js, fonts): cache first
 // - Supabase API calls are NEVER cached (data goes through the app's own offline copy)
-const CACHE = 'despeses-v7.0';
+const CACHE = 'despeses-v7.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './favicon-32.png'];
 // Same address as in index.html: without this library the app can't start, so it is saved from the first visit
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';

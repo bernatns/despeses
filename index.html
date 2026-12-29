@@ -629,7 +629,7 @@
     <button data-nav="merchants" onclick="showTab('merchants')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>Comerços i regles</button>
     <button data-nav="more" onclick="showTab('more')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configuració</button>
   </nav>
-  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v7.0</span></div>
+  <div class="side-foot"><span id="userNameBtn"></span> · <span class="version">v7.1</span></div>
 </aside>
 
 <div class="main-col">
@@ -791,6 +791,7 @@
       <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border)">
         <table id="historicTable" style="width:100%;border-collapse:collapse;font-size:12px"></table>
       </div>
+      <div id="histLegend" style="margin-top:10px;font-size:12px;line-height:1.7;color:var(--muted)"></div>
     </div>
 
     <!-- Right: salary calculator -->
@@ -964,7 +965,7 @@
     <button class="menu-item danger" onclick="openResetModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Esborrar dades…</span></button>
     <button class="menu-item danger" onclick="doLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Tancar sessió</span></button>
   </div>
-  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v7.0</p>
+  <p class="menu-foot"><span id="userEmailInMenu"></span> · despeses v7.1</p>
 </div>
 </div><!-- /.main-col -->
 
@@ -3730,38 +3731,60 @@ function renderAnalysis() {
 // ============================================================
 // Historic salary data now lives in the user settings (key "hist_seed"), not in the public code.
 
+// The payroll is entered with the date of the month when it will be spent (the December one, on 1 January),
+// but here each row is the month it was earned: from the July 2026 row on, a row shows the income of the
+// month after. The rows before that were already right and stay as they were (same month).
+const PAY_SHIFT_FROM = 2026 * 12 + 6;
+
+// { values: year -> month -> amount shown, real: "yr-mo" -> amount from the entries (rows from PAY_SHIFT_FROM on) }
 function getHistoricData() {
-  // Load user edits from localStorage
-  const edits = sbSettingGet('hist_edits') || {};
-  const nomData = {};
+  const nomData = {}, real = {};
+  const at = ym => [Math.floor(ym / 12), ym % 12];
+  const set = (ym, v) => { const [yr, mo] = at(ym); (nomData[yr] = nomData[yr] || {})[mo] = v; };
   // Seed data (private, stored in the user's settings)
   Object.entries(sbSettingGet('hist_seed') || {}).forEach(([yr, months]) => {
     nomData[parseInt(yr)] = {...months};
   });
-  // App data overrides seed for 2021+
+  // Income entered in the app overrides the seed
   getAvailableYears().forEach(yr => {
     for (let mo = 0; mo < 12; mo++) {
       const nom = getMonthData(yr, mo)
         .filter(e => getCat(e.cat).type === 'ingressos' && !e.pending)
         .reduce((s, e) => s + val(e), 0);
-      if (nom > 0) { if (!nomData[yr]) nomData[yr] = {}; nomData[yr][mo] = nom; }
+      if (!(nom > 0)) continue;
+      const ym = yr * 12 + mo;
+      if (ym < PAY_SHIFT_FROM) set(ym, nom);
+      else if (ym > PAY_SHIFT_FROM) { set(ym - 1, nom); real[at(ym - 1).join('-')] = nom; }
+      else if (!nomData[at(ym - 1)[0]]?.[at(ym - 1)[1]]) set(ym - 1, nom); // entered in July: the June one, if June has nothing
     }
   });
-  // Apply user manual edits (override everything)
-  Object.entries(edits).forEach(([key, v]) => {
+  // Values typed by hand override everything, except a forecast once the real payroll has arrived
+  const previews = sbSettingGet('hist_previews') || {};
+  Object.entries(sbSettingGet('hist_edits') || {}).forEach(([key, v]) => {
+    if (previews[key] && real[key]) return;
     const [yr, mo] = key.split('-').map(Number);
     if (!nomData[yr]) nomData[yr] = {};
     if (v === null || v === '') delete nomData[yr][mo];
     else nomData[yr][mo] = parseFloat(v);
   });
-  return nomData;
+  return { values: nomData, real };
 }
 
 async function histCellEdit(yr, mo, val) {
-  const key = `${yr}-${mo}`, parsed = parseFloat(val);
-  await sbSettingUpdate('hist_edits', cur => {
+  const key = `${yr}-${mo}`, parsed = parseFloat(val), empty = !val || isNaN(parsed);
+  const real = getHistoricData().real[key];
+  const drop = empty || (real && Math.abs(parsed - real) < 0.005); // back to what the entries say
+  // Typed before the payroll arrives: it is a forecast. Typed afterwards: a correction, which stays.
+  const forecast = !drop && !real && yr * 12 + mo >= PAY_SHIFT_FROM;
+  let ok = true;
+  if (forecast || drop || real) ok = await sbSettingUpdate('hist_previews', cur => {
+    const previews = { ...(cur || {}) };
+    if (forecast) previews[key] = true; else delete previews[key];
+    return previews;
+  });
+  if (ok) await sbSettingUpdate('hist_edits', cur => {
     const edits = { ...(cur || {}) };
-    if (!val || isNaN(parsed)) delete edits[key]; else edits[key] = parsed;
+    if (drop) delete edits[key]; else edits[key] = parsed;
     return edits;
   });
   renderHistoric();
@@ -3776,10 +3799,12 @@ function renderHistoric() {
   const notice = document.getElementById('histSeedNotice');
   if (notice) notice.style.display = sbSettingGet('hist_seed') ? 'none' : '';
   const MONTHS_SHORT = ['Gen','Feb','Mar','Abr','Mai','Jun','Jul','Ago','Set','Oct','Nov','Des'];
-  const nomData = getHistoricData();
+  const { values: nomData, real } = getHistoricData();
   const curYear = new Date().getFullYear();
   const curMonth = new Date().getMonth(); // 0-based
-  const allYears = [...new Set([...Object.keys(sbSettingGet('hist_seed') || {}).map(Number), ...getAvailableYears(), curYear])].sort((a,b)=>a-b);
+  // A year with only its January entry has no row of its own yet: that payroll is last December's
+  const withData = Object.keys(nomData).map(Number).filter(y => Object.values(nomData[y]).some(v => v));
+  const allYears = [...Object.keys(sbSettingGet('hist_seed') || {}).map(Number), ...getAvailableYears().filter(y => y <= curYear), ...withData, curYear];
   if (new Date().getMonth() === 0) allYears.push(curYear + 1);
   const YEARS = [...new Set(allYears)].sort((a,b)=>a-b);
 
@@ -3797,16 +3822,20 @@ function renderHistoric() {
   </tr></thead><tbody>`;
 
   // Monthly rows
+  let anyPreview = false, anyDiffers = false;
   MONTHS_SHORT.forEach((m, mi) => {
     html += `<tr><td style="${tdL}">${m}</td>`;
     YEARS.forEach(yr => {
       const key = `${yr}-${mi}`;
       const val = (nomData[yr]||{})[mi];
-      const isPreview = previews[key];
+      const isPreview = previews[key] && !real[key];
+      const differs = real[key] && Math.abs((val || 0) - real[key]) >= 0.005; // corrected by hand
+      if (isPreview) anyPreview = true;
+      if (differs) anyDiffers = true;
       const bg = isPreview ? 'var(--warn-bg)' : '';
-      html += `<td style="padding:0;border:1px solid var(--border);${bg?'background:'+bg+';':''}" title="Doble clic per marcar/desmarcar com a previsió">
+      html += `<td style="padding:0;border:1px solid var(--border);${bg?'background:'+bg+';':''}" title="${differs ? 'Escrit a mà. Als moviments: ' + fmtE(real[key]) : 'Doble clic per marcar/desmarcar com a previsió'}">
         <input type="number"
-          style="width:100px;padding:4px 6px;border:none;background:transparent;font-family:var(--font-num);font-size:12px;text-align:right;color:var(--text);-moz-appearance:textfield;display:block"
+          style="width:100px;padding:4px 6px;border:none;background:transparent;font-family:var(--font-num);font-size:12px;text-align:right;color:${differs ? 'var(--accent2)' : 'var(--text)'};-moz-appearance:textfield;display:block"
           value="${val ? val.toFixed(2) : ''}"
           placeholder="—"
           onchange="histCellEdit(${yr},${mi},this.value)"
@@ -3872,6 +3901,11 @@ function renderHistoric() {
   html += '</tr></tbody>';
 
   document.getElementById('historicTable').innerHTML = html;
+  document.getElementById('histLegend').innerHTML = [
+    'Cada línia és el mes de la nòmina: la que apuntes amb data de gener surt a la línia de desembre.',
+    anyPreview ? '<b style="background:var(--warn-bg);color:var(--warn-text);padding:1px 6px;border-radius:4px">Rosa</b> Previsió. Quan apuntis la nòmina, s\'hi posarà sol el valor real.' : '',
+    anyDiffers ? '<b style="color:var(--accent2)">Blau</b> Escrit a mà i diferent dels moviments. Buida la casella per veure el valor real.' : ''
+  ].filter(Boolean).map(t => `<div>${t}</div>`).join('');
 
   // Scroll to rightmost position
   const wrap = document.getElementById('historicTable').closest('[style*="overflow-x"]') || document.getElementById('historicTable').parentElement;
@@ -3883,6 +3917,7 @@ function renderHistoric() {
 
 async function histTogglePreview(yr, mo, input) {
   const key = `${yr}-${mo}`;
+  if (getHistoricData().real[key]) return; // the real payroll is there: nothing to forecast
   await sbSettingUpdate('hist_previews', cur => {
     const previews = { ...(cur || {}) };
     if (previews[key]) delete previews[key]; else previews[key] = true;
